@@ -1,33 +1,25 @@
+import { useRouter } from "next/router";
 import Head from "next/head";
 import CtaSection from "@/src/common-components/cta-section/CtaSection";
 import Layout from "@/src/components/layout/Layout";
-import TreatmentDetail, {
-  findTreatment,
-  treatments,
-} from "@/src/components/treatments/treatment-detail/TreatmentDetail";
+import TreatmentDetail from "@/src/components/treatments/treatment-detail/TreatmentDetail";
 
-export function getStaticPaths() {
-  return {
-    paths: treatments.map(({ slug }) => ({ params: { slug } })),
-    fallback: false,
-  };
-}
+export default function TreatmentPage() {
+  const router = useRouter();
+  const { slug } = router.query;
 
-export function getStaticProps({ params }) {
-  const treatment = findTreatment(params.slug);
-  if (!treatment) return { notFound: true };
-  return { props: { slug: treatment.slug } };
-}
+  if (!router.isReady) {
+    return null;
+  }
 
-const TreatmentPage = ({ slug }) => {
-  const treatment = findTreatment(slug);
   return (
     <Layout>
       <Head>
-        <title>{treatment.title}</title>
-        {treatment.intro && <meta name="description" content={treatment.intro} />}
+        <title>Treatment Details | Amrrut Medi</title>
       </Head>
+
       <TreatmentDetail slug={slug} />
+
       <CtaSection
         id="treatment-cta-title"
         animate={false}
@@ -46,6 +38,4 @@ const TreatmentPage = ({ slug }) => {
       />
     </Layout>
   );
-};
-
-export default TreatmentPage;
+}
