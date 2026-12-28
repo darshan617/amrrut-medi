@@ -75,7 +75,7 @@ export const treatments = [
     ],
   },
   {
-    slug: "dental-care",
+    slug: "advanced-dental-care",
     title: "Advanced Dental Care",
     menuTitle: "Dentistry – Advanced Dental Care",
     services: [

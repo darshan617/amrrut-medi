@@ -1,300 +1,167 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { FaBriefcaseMedical, FaSliders, FaUserDoctor } from "react-icons/fa6";
 import styles from "@/src/components/specialist/Specialist.module.css";
 import doctorPhoto from "@/src/assets/images/doctors/dr-dhananjay-parab.jpg";
-import { useGetDoctorsQuery } from "@/src/redux/api/doctorApi";
+import {
+  useGetDoctorsQuery,
+  useGetFilteredDoctorsQuery,
+} from "@/src/redux/api/doctorApi";
 
-const CATEGORIES = [
-  {
-    id: "cat-ortho",
-    title: "Orthopaedics & Joint Replacement",
-    open: true,
-    items: [
-      { id: "t-knee", value: "Knee Replacement" },
-      { id: "t-hip", value: "Hip Replacement" },
-      { id: "t-revision", value: "Revision Joint Surgery" },
-      { id: "t-robotic", value: "Robotic Joint Replacement" },
-    ],
-  },
-  {
-    id: "cat-eye",
-    title: "Ophthalmology",
-    open: false,
-    items: [
-      { id: "t-retina", value: "Vitreo Retina" },
-      { id: "t-lasik", value: "Lasik" },
-      { id: "t-cataract", value: "Cataract" },
-    ],
-  },
-];
+const initialFormData = {
+  search: "",
+  country: "",
+  slug: [],
+  experience_min: "0",
+  education: "",
+  language: "",
+};
 
-const EDUCATION_OPTIONS = [
-  "MBBS",
-  "D Ortho",
-  "MS",
-  "DNB",
-  "FRCS",
-  "FICO",
-  "DOMS",
-  "FCPS",
-];
+const getExperience = (doc) => {
+  const value = doc?.heading_4?.match(/\d+/)?.[0];
+
+  return value ? parseInt(value, 10) : -1;
+};
 
 export default function DoctorListing() {
-  const scriptReady = useRef(false);
+  const [formData, setFormData] = useState(initialFormData);
+  const [doctorParams, setDoctorParams] = useState(undefined);
+  const [perPage, setPerPage] = useState(10);
+  const [sortBy, setSortBy] = useState("recommended");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [showFilters, setShowFilters] = useState(false);
 
-  const { data: doctors, isLoading, isError } = useGetDoctorsQuery();
+  const {
+    data: doctors,
+    isLoading,
+    isFetching: isApplyingFilters,
+    isError,
+  } = useGetDoctorsQuery(doctorParams);
 
-  const doctorsData = useMemo(
-    () => doctors?.data?.filter((doc) => doc?.is_active) || [],
-    [doctors?.data],
-  );
+  const { data: filterResponse } = useGetFilteredDoctorsQuery();
 
-  useEffect(() => {
-    if (isLoading || scriptReady.current) return;
+  const filters =
+    filterResponse?.filters ||
+    filterResponse?.data?.filters ||
+    doctors?.filters ||
+    doctors?.data?.filters ||
+    filterResponse?.data ||
+    {};
 
-    const list = document.getElementById("doctor-list");
-    const form = document.getElementById("doctor-filter-form");
-    const showSelect = document.getElementById("doctor-show");
-    const sortSelect = document.getElementById("doctor-sort");
-    const empty = document.getElementById("doctor-empty");
-    const pager = document.getElementById("doctor-pager");
-    const count = document.getElementById("doctor-count");
-    const countLabel = document.getElementById("doctor-count-label");
-    const clearButton = document.getElementById("doctor-clear");
-    const emptyClearButton = document.getElementById("doctor-empty-clear");
+  const categories = filters?.categories || [];
+  const countries = filters?.countries || [];
+  const experienceOptions = filters?.experience_options || [];
+  const educationOptions = filters?.educations || [];
+  const languageOptions = filters?.languages || [];
+  const sortOptions = filters?.sort_options || [];
+  const perPageOptions = filters?.per_page_options || [10, 20, 50];
 
-    if (
-      !list ||
-      !form ||
-      !showSelect ||
-      !sortSelect ||
-      !empty ||
-      !pager ||
-      !count ||
-      !countLabel
-    ) {
-      return;
-    }
+  const displayedDoctors = useMemo(() => {
+    const list = Array.isArray(doctors?.data)
+      ? doctors.data
+      : doctors?.data?.doctors || doctors?.data?.data || [];
 
-    scriptReady.current = true;
+    return list.filter((doc) => doc?.is_active);
+  }, [doctors?.data]);
 
-    const cards = Array.from(list.querySelectorAll(".doctor-listing-card"));
-
-    let filters = {
-      q: "",
-      country: "",
-      treatments: [],
-      minExp: 0,
-      education: "",
-    };
-
-    let page = 1;
-
-    function exp(card) {
-      const value = card.getAttribute("data-experience");
-      return value === "" ? -1 : parseInt(value, 10);
-    }
-
-    function matches(card) {
-      const name = card.getAttribute("data-name")?.toLowerCase() || "";
-
-      if (filters.q && !name.includes(filters.q)) {
-        return false;
-      }
-
-      if (
-        filters.country &&
-        card.getAttribute("data-country") !== filters.country
-      ) {
-        return false;
-      }
-
-      if (filters.treatments.length) {
-        const own = (card.getAttribute("data-treatments") || "").split("|");
-
-        const hit = filters.treatments.some((treatment) =>
-          own.includes(treatment),
-        );
-
-        if (!hit) return false;
-      }
-
-      if (filters.minExp && exp(card) < filters.minExp) {
-        return false;
-      }
-
-      if (
-        filters.education &&
-        (card.getAttribute("data-education") || "")
-          .split("|")
-          .indexOf(filters.education) === -1
-      ) {
-        return false;
-      }
-
-      return true;
-    }
-
-    function order(a, b) {
-      const mode = sortSelect.value;
-
-      if (mode === "name") {
-        return (a.getAttribute("data-name") || "").localeCompare(
-          b.getAttribute("data-name") || "",
-        );
-      }
-
-      if (mode === "experience") {
-        return (
-          exp(b) - exp(a) ||
-          Number(a.getAttribute("data-order")) -
-            Number(b.getAttribute("data-order"))
-        );
-      }
-
-      return (
-        Number(a.getAttribute("data-order")) -
-        Number(b.getAttribute("data-order"))
+  const sortedDoctors = useMemo(() => {
+    if (sortBy === "name_asc") {
+      return [...displayedDoctors].sort((a, b) =>
+        (a?.title || "").localeCompare(b?.title || ""),
       );
     }
 
-    function render() {
-      const perPage = parseInt(showSelect.value, 10);
-      const result = cards.filter(matches).sort(order);
-      const pages = Math.max(1, Math.ceil(result.length / perPage));
-
-      if (page > pages) {
-        page = pages;
-      }
-
-      cards.forEach((card) => {
-        card.hidden = true;
-      });
-
-      result.forEach((card, index) => {
-        list.appendChild(card);
-
-        card.hidden = !(
-          index >= (page - 1) * perPage && index < page * perPage
-        );
-      });
-
-      count.textContent = result.length;
-      countLabel.textContent =
-        result.length === 1 ? "doctor found" : "doctors found";
-
-      empty.hidden = result.length !== 0;
-
-      pager.innerHTML = "";
-
-      if (pages > 1) {
-        for (let p = 1; p <= pages; p++) {
-          const li = document.createElement("li");
-          const btn = document.createElement("button");
-
-          btn.type = "button";
-          btn.textContent = p;
-          btn.setAttribute("data-page", p);
-
-          if (p === page) {
-            btn.className = "active";
-            btn.setAttribute("aria-current", "page");
-          }
-
-          li.appendChild(btn);
-          pager.appendChild(li);
-        }
-      }
+    if (sortBy === "experience") {
+      return [...displayedDoctors].sort(
+        (a, b) => getExperience(b) - getExperience(a),
+      );
     }
 
-    function readFilters() {
-      filters.q =
-        document.getElementById("filter-name")?.value.trim().toLowerCase() ||
-        "";
+    return displayedDoctors;
+  }, [displayedDoctors, sortBy]);
 
-      filters.country = document.getElementById("filter-country")?.value || "";
+  const totalPages = Math.max(1, Math.ceil(sortedDoctors.length / perPage));
+  const activePage = Math.min(currentPage, totalPages);
 
-      filters.minExp =
-        parseInt(document.getElementById("filter-experience")?.value, 10) || 0;
+  const paginatedDoctors = sortedDoctors.slice(
+    (activePage - 1) * perPage,
+    activePage * perPage,
+  );
 
-      filters.education =
-        document.getElementById("filter-education")?.value || "";
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-      filters.treatments = Array.from(
-        form.querySelectorAll('input[name="treatment"]:checked'),
-      ).map((input) => input.value);
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleCategoryChange = (e) => {
+    const { value, checked } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      slug: checked
+        ? [...prev.slug, value]
+        : prev.slug.filter((slug) => slug !== value),
+    }));
+  };
+
+  const handlePerPageChange = (e) => {
+    const value = Number(e.target.value);
+
+    setPerPage(value);
+    setCurrentPage(1);
+
+    if (doctorParams) {
+      setDoctorParams((prev) => ({
+        ...prev,
+        per_page: value,
+      }));
     }
+  };
 
-    function closeMobilePanel() {
-      const panel = document.getElementById("doctor-filters");
+  const handleSortChange = (e) => {
+    setSortBy(e.target.value);
+    setCurrentPage(1);
+  };
 
-      if (
-        window.bootstrap &&
-        window.innerWidth < 992 &&
-        panel?.classList.contains("show")
-      ) {
-        window.bootstrap.Collapse.getOrCreateInstance(panel).hide();
-      }
-    }
+  const handleSubmit = (e) => {
+    e.preventDefault();
 
-    function clearAll() {
-      form.reset();
-      readFilters();
-      page = 1;
-      render();
-    }
-
-    function handleSubmit(event) {
-      event.preventDefault();
-      readFilters();
-      page = 1;
-      render();
-      closeMobilePanel();
-    }
-
-    function handleShowChange() {
-      page = 1;
-      render();
-    }
-
-    function handleSortChange() {
-      page = 1;
-      render();
-    }
-
-    function handlePagerClick(event) {
-      const button = event.target.closest("button[data-page]");
-
-      if (button) {
-        page = parseInt(button.getAttribute("data-page"), 10);
-        render();
-      }
-    }
-
-    form.addEventListener("submit", handleSubmit);
-    clearButton?.addEventListener("click", clearAll);
-    emptyClearButton?.addEventListener("click", clearAll);
-    showSelect.addEventListener("change", handleShowChange);
-    sortSelect.addEventListener("change", handleSortChange);
-    pager.addEventListener("click", handlePagerClick);
-
-    readFilters();
-    render();
-
-    return () => {
-      form.removeEventListener("submit", handleSubmit);
-      clearButton?.removeEventListener("click", clearAll);
-      emptyClearButton?.removeEventListener("click", clearAll);
-      showSelect.removeEventListener("change", handleShowChange);
-      sortSelect.removeEventListener("change", handleSortChange);
-      pager.removeEventListener("click", handlePagerClick);
-
-      scriptReady.current = false;
+    const params = {
+      search: formData.search.trim(),
+      country: formData.country,
+      slug: formData.slug.join(","),
+      experience_min: Number(formData.experience_min),
+      education: formData.education,
+      language: formData.language,
+      per_page: perPage,
     };
-  }, [isLoading, doctorsData]);
+
+    setDoctorParams(
+      Object.fromEntries(
+        Object.entries(params).filter(
+          ([, value]) => value !== "" && value !== 0 && value != null,
+        ),
+      ),
+    );
+
+    setCurrentPage(1);
+    setShowFilters(false);
+  };
+
+  const handleClear = () => {
+    setFormData(initialFormData);
+    setDoctorParams(undefined);
+    setPerPage(10);
+    setSortBy("recommended");
+    setCurrentPage(1);
+    setShowFilters(false);
+  };
 
   return (
     <section
@@ -324,9 +191,9 @@ export default function DoctorListing() {
         >
           <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <p className={`${styles.doctorCount} mb-0`} aria-live="polite">
-              <strong id="doctor-count">{doctorsData?.length || 0}</strong>{" "}
-              <span id="doctor-count-label">
-                {doctorsData?.length === 1 ? "doctor found" : "doctors found"}
+              <strong>{sortedDoctors.length}</strong>{" "}
+              <span>
+                {sortedDoctors.length === 1 ? "doctor found" : "doctors found"}
               </span>
             </p>
 
@@ -339,11 +206,14 @@ export default function DoctorListing() {
                 <select
                   className="form-select"
                   id="doctor-show"
-                  defaultValue="10"
+                  value={perPage}
+                  onChange={handlePerPageChange}
                 >
-                  <option value="10">10</option>
-                  <option value="20">20</option>
-                  <option value="50">50</option>
+                  {perPageOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -355,11 +225,14 @@ export default function DoctorListing() {
                 <select
                   className="form-select"
                   id="doctor-sort"
-                  defaultValue="recommended"
+                  value={sortBy}
+                  onChange={handleSortChange}
                 >
-                  <option value="recommended">Recommended</option>
-                  <option value="name">Name A–Z</option>
-                  <option value="experience">Experience</option>
+                  {sortOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -372,19 +245,21 @@ export default function DoctorListing() {
             <button
               className={`${styles.doctorOutlineBtn} ${styles.doctorFilterToggle} d-lg-none`}
               type="button"
-              data-bs-toggle="collapse"
-              data-bs-target="#doctor-filters"
-              aria-expanded="false"
+              aria-expanded={showFilters}
               aria-controls="doctor-filters"
+              onClick={() => setShowFilters((prev) => !prev)}
             >
               <FaSliders aria-hidden="true" /> Filter Doctors
             </button>
 
-            <div className="collapse d-lg-block" id="doctor-filters">
+            <div
+              className={`collapse d-lg-block ${styles.doctorFilterSticky} ${showFilters ? "show" : ""}`}
+              id="doctor-filters"
+            >
               <form
                 className={`${styles.doctorPanel} ${styles.contactForm}`}
-                id="doctor-filter-form"
                 aria-label="Filter doctors"
+                onSubmit={handleSubmit}
               >
                 <header
                   className={`${styles.doctorPanelHead} justify-content-between`}
@@ -396,7 +271,7 @@ export default function DoctorListing() {
                   <button
                     type="button"
                     className={styles.doctorClear}
-                    id="doctor-clear"
+                    onClick={handleClear}
                   >
                     Clear All
                   </button>
@@ -414,9 +289,11 @@ export default function DoctorListing() {
                     type="search"
                     className="form-control"
                     id="filter-name"
+                    name="search"
                     placeholder="Enter doctor name…"
                     autoComplete="off"
-                    defaultValue=""
+                    value={formData.search}
+                    onChange={handleChange}
                   />
                 </div>
 
@@ -431,10 +308,20 @@ export default function DoctorListing() {
                   <select
                     className="form-select"
                     id="filter-country"
-                    defaultValue=""
+                    name="country"
+                    value={formData.country}
+                    onChange={handleChange}
                   >
                     <option value="">All countries</option>
-                    <option value="India">India</option>
+
+                    {countries.map((country, index) => (
+                      <option
+                        key={country?.id || country?.value || index}
+                        value={country?.name || country?.value || country}
+                      >
+                        {country?.name || country?.label || country}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -447,57 +334,70 @@ export default function DoctorListing() {
                     className={`accordion ${styles.doctorFilterAccordion}`}
                     id="filter-categories"
                   >
-                    {CATEGORIES?.map((cat) => (
-                      <div className="accordion-item" key={cat.id}>
-                        <h4 className="accordion-header">
-                          <button
+                    {categories.map((cat, index) => {
+                      const isOpen = index === 0;
+
+                      const items = cat?.subcategories?.length
+                        ? cat.subcategories
+                        : [cat];
+
+                      return (
+                        <div className="accordion-item" key={cat?.slug}>
+                          <h4 className="accordion-header">
+                            <button
+                              className={
+                                isOpen
+                                  ? "accordion-button"
+                                  : "accordion-button collapsed"
+                              }
+                              type="button"
+                              data-bs-toggle="collapse"
+                              data-bs-target={`#category-${cat?.slug}`}
+                              aria-expanded={isOpen}
+                              aria-controls={`category-${cat?.slug}`}
+                            >
+                              {cat?.name}
+                            </button>
+                          </h4>
+
+                          <div
+                            id={`category-${cat?.slug}`}
                             className={
-                              cat.open
-                                ? "accordion-button"
-                                : "accordion-button collapsed"
+                              isOpen
+                                ? "accordion-collapse collapse show"
+                                : "accordion-collapse collapse"
                             }
-                            type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target={`#${cat?.id}`}
-                            aria-expanded={cat?.open}
-                            aria-controls={cat?.id}
+                            data-bs-parent="#filter-categories"
                           >
-                            {cat?.title}
-                          </button>
-                        </h4>
-
-                        <div
-                          id={cat?.id}
-                          className={
-                            cat?.open
-                              ? "accordion-collapse collapse show"
-                              : "accordion-collapse collapse"
-                          }
-                          data-bs-parent="#filter-categories"
-                        >
-                          <div className="accordion-body">
-                            {cat?.items?.map((item) => (
-                              <div className="form-check" key={item?.id}>
-                                <input
-                                  className="form-check-input"
-                                  type="checkbox"
-                                  name="treatment"
-                                  value={item?.value}
-                                  id={item?.id}
-                                />
-
-                                <label
-                                  className="form-check-label"
-                                  htmlFor={item?.id}
+                            <div className="accordion-body">
+                              {items.map((item) => (
+                                <div
+                                  className="form-check"
+                                  key={`${cat?.slug}-${item?.slug}`}
                                 >
-                                  {item?.value}
-                                </label>
-                              </div>
-                            ))}
+                                  <input
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    name="slug"
+                                    value={item?.slug}
+                                    id={`treatment-${cat?.slug}-${item?.slug}`}
+                                    checked={formData.slug.includes(item?.slug)}
+                                    onChange={handleCategoryChange}
+                                  />
+
+                                  <label
+                                    className="form-check-label"
+                                    htmlFor={`treatment-${cat?.slug}-${item?.slug}`}
+                                  >
+                                    {item?.name}
+                                  </label>
+                                </div>
+                              ))}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -512,12 +412,17 @@ export default function DoctorListing() {
                   <select
                     className="form-select"
                     id="filter-experience"
-                    defaultValue="0"
+                    name="experience_min"
+                    value={formData.experience_min}
+                    onChange={handleChange}
                   >
                     <option value="0">Any experience</option>
-                    <option value="5">5+ years</option>
-                    <option value="10">10+ years</option>
-                    <option value="15">15+ years</option>
+
+                    {experienceOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
                   </select>
 
                   <p className={`small-text ${styles.doctorFilterNote}`}>
@@ -537,20 +442,51 @@ export default function DoctorListing() {
                   <select
                     className="form-select"
                     id="filter-education"
-                    defaultValue=""
+                    name="education"
+                    value={formData.education}
+                    onChange={handleChange}
                   >
                     <option value="">Any education</option>
 
-                    {EDUCATION_OPTIONS?.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
+                    {educationOptions.map((option, index) => (
+                      <option key={index} value={option}>
+                        {option}
                       </option>
                     ))}
                   </select>
                 </div>
 
-                <button type="submit" className="commonBtn w-100">
-                  Apply Filters
+                <div className={styles.doctorFilterGroup}>
+                  <label
+                    htmlFor="filter-language"
+                    className={styles.doctorFilterLabel}
+                  >
+                    Language
+                  </label>
+
+                  <select
+                    className="form-select"
+                    id="filter-language"
+                    name="language"
+                    value={formData.language}
+                    onChange={handleChange}
+                  >
+                    <option value="">Any language</option>
+
+                    {languageOptions.map((language, index) => (
+                      <option key={index} value={language}>
+                        {language}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="submit"
+                  className="commonBtn w-100"
+                  disabled={isApplyingFilters}
+                >
+                  {isApplyingFilters ? "Applying..." : "Apply Filters"}
                 </button>
               </form>
             </div>
@@ -564,140 +500,146 @@ export default function DoctorListing() {
               <div className="text-center py-5">
                 Unable to load doctors. Please try again.
               </div>
+            ) : sortedDoctors.length === 0 ? (
+              <div className={`${styles.doctorPanel} ${styles.doctorEmpty}`}>
+                <span className={styles.aboutPageIcon} aria-hidden="true">
+                  <FaUserDoctor />
+                </span>
+
+                <h2 className="div-title">No doctors match your filters</h2>
+
+                <p className="p-content">
+                  Try a different name, treatment, experience level or
+                  education.
+                </p>
+
+                <button
+                  type="button"
+                  className="commonBtn"
+                  onClick={handleClear}
+                >
+                  Clear All Filters
+                </button>
+              </div>
             ) : (
               <div id="doctor-list">
-                {doctorsData?.map((doc, index) => {
-                  const experience = doc?.heading_4?.match(/\d+/)?.[0] || "";
-
-                  return (
-                    <article
-                      className={`${styles.doctorPanel} ${styles.doctorListingCard} doctor-listing-card`}
-                      key={doc?.id || index}
-                      data-name={doc?.title || ""}
-                      data-country="India"
-                      data-treatments={doc?.tags?.join("|") || ""}
-                      data-experience={experience}
-                      data-education=""
-                      data-order={index + 1}
-                    >
-                      <div className="row g-4 align-items-start">
-                        <div className="col-12 col-sm-auto">
-                          <div className={`${styles.doctorAvatar} img-zoom`}>
-                            <img
-                              className="zoom"
-                              src={doc?.image_url || doctorPhoto.src}
-                              alt={`Portrait of ${doc?.title || "Doctor"}`}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="col-12 col-sm">
-                          <h2 className="div-title">
-                            <Link href={`/specialists/${doc?.slug || ""}`}>
-                              {doc?.title}
-                            </Link>
-                          </h2>
-
-                          {doc?.subtitle && (
-                            <p className={styles.doctorProfileRole}>
-                              {doc?.subtitle}
-                            </p>
-                          )}
-
-                          {doc?.designation && (
-                            <p
-                              className={`p-content ${styles.doctorProfileMeta}`}
-                            >
-                              {doc?.designation}
-                            </p>
-                          )}
-
-                          {doc?.languages && (
-                            <p
-                              className={`p-content ${styles.doctorProfileMeta}`}
-                            >
-                              Languages: {doc?.languages}
-                            </p>
-                          )}
-
-                          {doc?.heading_4 && (
-                            <p
-                              className={`p-content ${styles.doctorProfileMeta}`}
-                            >
-                              <FaBriefcaseMedical aria-hidden="true" />{" "}
-                              {doc?.heading_4}
-                            </p>
-                          )}
-
-                          {doc?.short_description && (
-                            <p
-                              className={`p-content ${styles.doctorProfileIntro}`}
-                            >
-                              {doc?.short_description}
-                            </p>
-                          )}
-
-                          {doc?.tags?.length > 0 && (
-                            <ul
-                              className={styles.treatmentTags}
-                              aria-label="Treatments"
-                            >
-                              {doc?.tags?.map((tag, tagIndex) => (
-                                <li key={`${tag}-${tagIndex}`}>{tag}</li>
-                              ))}
-                            </ul>
-                          )}
+                {paginatedDoctors.map((doc, index) => (
+                  <article
+                    className={`${styles.doctorPanel} ${styles.doctorListingCard}`}
+                    key={doc?.id || index}
+                  >
+                    <div className="row g-4 align-items-start">
+                      <div className="col-12 col-sm-auto">
+                        <div className={`${styles.doctorAvatar} img-zoom`}>
+                          <img
+                            className="zoom"
+                            src={doc?.image_url || doctorPhoto.src}
+                            alt={`Portrait of ${doc?.title || "Doctor"}`}
+                          />
                         </div>
                       </div>
 
-                      <div className={styles.doctorListingFoot}>
-                        <Link
-                          href={`/specialists/${doc?.slug || ""}`}
-                          className={styles.doctorOutlineBtn}
-                        >
-                          View Profile
-                        </Link>
+                      <div className="col-12 col-sm">
+                        <h2 className="div-title">
+                          <Link href={`/specialists/${doc?.slug || ""}`}>
+                            {doc?.title}
+                          </Link>
+                        </h2>
 
-                        <Link
-                          href={`/doctor-details/${doc?.slug || ""}#book-appointment-form`}
-                          className="commonBtn"
-                        >
-                          Book Appointment
-                        </Link>
+                        {doc?.subtitle && (
+                          <p className={styles.doctorProfileRole}>
+                            {doc.subtitle}
+                          </p>
+                        )}
+
+                        {doc?.designation && (
+                          <p
+                            className={`p-content ${styles.doctorProfileMeta}`}
+                          >
+                            {doc.designation}
+                          </p>
+                        )}
+
+                        {doc?.languages && (
+                          <p
+                            className={`p-content ${styles.doctorProfileMeta}`}
+                          >
+                            Languages: {doc.languages}
+                          </p>
+                        )}
+
+                        {doc?.heading_4 && (
+                          <p
+                            className={`p-content ${styles.doctorProfileMeta}`}
+                          >
+                            <FaBriefcaseMedical aria-hidden="true" />{" "}
+                            {doc.heading_4}
+                          </p>
+                        )}
+
+                        {doc?.short_description && (
+                          <p
+                            className={`p-content ${styles.doctorProfileIntro}`}
+                          >
+                            {doc.short_description}
+                          </p>
+                        )}
+
+                        {doc?.tags?.length > 0 && (
+                          <ul
+                            className={styles.treatmentTags}
+                            aria-label="Treatments"
+                          >
+                            {doc.tags.map((tag, tagIndex) => (
+                              <li key={`${tag}-${tagIndex}`}>{tag}</li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
-                    </article>
-                  );
-                })}
+                    </div>
+
+                    <div className={styles.doctorListingFoot}>
+                      <Link
+                        href={`/specialists/${doc?.slug || ""}`}
+                        className={styles.doctorOutlineBtn}
+                      >
+                        View Profile
+                      </Link>
+
+                      <Link
+                        href={`/doctor-details/${doc?.slug || ""}#book-appointment-form`}
+                        className="commonBtn"
+                      >
+                        Book Appointment
+                      </Link>
+                    </div>
+                  </article>
+                ))}
               </div>
             )}
 
-            <div
-              className={`${styles.doctorPanel} ${styles.doctorEmpty}`}
-              id="doctor-empty"
-              hidden
-            >
-              <span className={styles.aboutPageIcon} aria-hidden="true">
-                <FaUserDoctor />
-              </span>
-
-              <h2 className="div-title">No doctors match your filters</h2>
-
-              <p className="p-content">
-                Try a different name, treatment, experience level or education.
-              </p>
-
-              <button
-                type="button"
-                className="commonBtn"
-                id="doctor-empty-clear"
-              >
-                Clear All Filters
-              </button>
-            </div>
-
-            <nav aria-label="Doctor listing pages">
-              <ul className={styles.doctorPager} id="doctor-pager"></ul>
-            </nav>
+            {totalPages > 1 && (
+              <nav aria-label="Doctor listing pages">
+                <ul className={styles.doctorPager}>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (page) => (
+                      <li key={page}>
+                        <button
+                          type="button"
+                          className={page === activePage ? "active" : ""}
+                          aria-current={
+                            page === activePage ? "page" : undefined
+                          }
+                          onClick={() => setCurrentPage(page)}
+                        >
+                          {page}
+                        </button>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </nav>
+            )}
           </div>
         </div>
       </div>

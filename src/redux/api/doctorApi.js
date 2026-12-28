@@ -3,9 +3,10 @@ import { apiSlice } from "../apiSlice";
 const doctorApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getDoctors: builder.query({
-      query: () => ({
+      query: (params) => ({
         url: "/doctors",
         method: "GET",
+        params,
       }),
       providesTags: ["doctors"],
     }),
@@ -17,7 +18,18 @@ const doctorApi = apiSlice.injectEndpoints({
       }),
       providesTags: ["doctors"],
     }),
+    getFilteredDoctors: builder.query({
+      query: () => ({
+        url: "/doctors/filters",
+        method: "GET",
+      }),
+      providesTags: ["doctors"],
+    }),
   }),
 });
 
-export const { useGetDoctorsQuery, useGetDoctorDetailMutation } = doctorApi;
+export const {
+  useGetDoctorsQuery,
+  useGetDoctorDetailMutation,
+  useGetFilteredDoctorsQuery,
+} = doctorApi;
