@@ -7,10 +7,17 @@ const supportPoints = [
   "Post-treatment documentation",
 ];
 
-export default function UKMumbaiSupport() {
+export default function UKMumbaiSupport({ homeData }) {
   return (
     <section className={styles.supportSection}>
-      <div className={styles.background}></div>
+      <div
+        className={styles.background}
+        style={
+          homeData?.image_url
+            ? { backgroundImage: `url("${homeData.image_url}")` }
+            : undefined
+        }
+      ></div>
       <div className={styles.overlay}></div>
       <div className="container">
         <div className={styles.contentWrapper}>

@@ -2,46 +2,101 @@ import { useState } from "react";
 import Image from "next/image";
 import styles from "./ContactEnquiry.module.css";
 import contactImage from "@/src/assets/images/contact-doctor.png";
+import { useContactEnquiryMutation } from "@/src/redux/api/contactApi";
+import { useGetTreatmentsQuery } from "@/src/redux/api/treatmentApi";
+import { useToast } from "@/src/custom-hooks/toast/ToastProvider";
 
 const countries = [
-  { code: "IN", dialCode: "+91", flag: "https://flagcdn.com/w40/in.png" },
-  { code: "GB", dialCode: "+44", flag: "https://flagcdn.com/w40/gb.png" },
-  { code: "US", dialCode: "+1", flag: "https://flagcdn.com/w40/us.png" },
-  { code: "CA", dialCode: "+1", flag: "https://flagcdn.com/w40/ca.png" },
-  { code: "AU", dialCode: "+61", flag: "https://flagcdn.com/w40/au.png" },
-  { code: "AE", dialCode: "+971", flag: "https://flagcdn.com/w40/ae.png" },
-  { code: "SG", dialCode: "+65", flag: "https://flagcdn.com/w40/sg.png" },
-  { code: "MY", dialCode: "+60", flag: "https://flagcdn.com/w40/my.png" },
-  { code: "DE", dialCode: "+49", flag: "https://flagcdn.com/w40/de.png" },
-  { code: "FR", dialCode: "+33", flag: "https://flagcdn.com/w40/fr.png" },
+  {
+    code: "IN",
+    name: "India",
+    dialCode: "+91",
+    flag: "https://flagcdn.com/w40/in.png",
+  },
+  {
+    code: "GB",
+    name: "United Kingdom",
+    dialCode: "+44",
+    flag: "https://flagcdn.com/w40/gb.png",
+  },
+  {
+    code: "US",
+    name: "United States",
+    dialCode: "+1",
+    flag: "https://flagcdn.com/w40/us.png",
+  },
+  {
+    code: "CA",
+    name: "Canada",
+    dialCode: "+1",
+    flag: "https://flagcdn.com/w40/ca.png",
+  },
+  {
+    code: "AU",
+    name: "Australia",
+    dialCode: "+61",
+    flag: "https://flagcdn.com/w40/au.png",
+  },
+  {
+    code: "AE",
+    name: "United Arab Emirates",
+    dialCode: "+971",
+    flag: "https://flagcdn.com/w40/ae.png",
+  },
+  {
+    code: "SG",
+    name: "Singapore",
+    dialCode: "+65",
+    flag: "https://flagcdn.com/w40/sg.png",
+  },
+  {
+    code: "MY",
+    name: "Malaysia",
+    dialCode: "+60",
+    flag: "https://flagcdn.com/w40/my.png",
+  },
+  {
+    code: "DE",
+    name: "Germany",
+    dialCode: "+49",
+    flag: "https://flagcdn.com/w40/de.png",
+  },
+  {
+    code: "FR",
+    name: "France",
+    dialCode: "+33",
+    flag: "https://flagcdn.com/w40/fr.png",
+  },
 ];
 
 export default function ContactEnquiry() {
   const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    countryCode: "+91",
-    interest: "",
+    full_name: "",
+    contact_number: "",
+    treatment_of_interest: "",
     email: "",
     message: "",
-    consent: true,
+    consent: false,
   });
-
   const [selectedCountry, setSelectedCountry] = useState("IN");
+  const [contactEnquiry, { isLoading: isSubmitting }] =
+    useContactEnquiryMutation();
+  const {
+    data: treatmentsData,
+    isLoading: isTreatmentsLoading,
+    isError,
+  } = useGetTreatmentsQuery();
+  const { showToast } = useToast();
+  const treatments = Array.isArray(treatmentsData?.data)
+    ? treatmentsData.data
+    : [];
 
   const currentCountry = countries.find(
     (country) => country.code === selectedCountry,
-  );
+  ) || countries[0];
 
   const handleCountryChange = (e) => {
-    const country = countries.find((c) => c.code === e.target.value);
-
     setSelectedCountry(e.target.value);
-
-    setFormData((prev) => ({
-      ...prev,
-      countryCode: country.dialCode,
-    }));
   };
 
   const handleChange = (e) => {
@@ -53,10 +108,47 @@ export default function ContactEnquiry() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    console.log("Enquiry submitted:", formData);
+    if (isSubmitting) return;
+
+    const body = {
+      full_name: formData.full_name,
+      email: formData.email,
+      contact_number: `${currentCountry.dialCode} ${formData.contact_number}`,
+      country_of_residence: currentCountry.name,
+      treatment_of_interest: formData.treatment_of_interest,
+      message: formData.message,
+    };
+
+    try {
+      const response = await contactEnquiry(body).unwrap();
+      setFormData({
+        full_name: "",
+        contact_number: "",
+        treatment_of_interest: "",
+        email: "",
+        message: "",
+        consent: false,
+      });
+      setSelectedCountry("IN");
+
+      showToast(
+        response?.message ||
+        "Thank you. Your enquiry has been sent and our team will be in touch.",
+        "success",
+      );
+    } catch (error) {
+      const fieldErrors = Object.values(error?.data?.errors ?? {}).flat();
+
+      showToast(
+        fieldErrors.join(" ") ||
+        error?.data?.message ||
+        "Sorry, your enquiry could not be sent. Please try again or email info@amrrutmed.com.",
+        "error",
+      );
+    }
   };
 
   return (
@@ -78,10 +170,10 @@ export default function ContactEnquiry() {
                   <div className="mb-3">
                     <input
                       type="text"
-                      name="name"
+                      name="full_name"
                       className={styles.formControl}
                       placeholder="Your Name"
-                      value={formData.name}
+                      value={formData.full_name}
                       onChange={handleChange}
                       required
                     />
@@ -89,27 +181,34 @@ export default function ContactEnquiry() {
 
                   <div className="mb-3">
                     <select
-                      name="interest"
+                      name="treatment_of_interest"
                       className={styles.formControl}
-                      value={formData.interest}
+                      value={formData.treatment_of_interest}
                       onChange={handleChange}
                       required
                     >
                       <option value="" disabled>
-                        Area of Interest
+                        {isTreatmentsLoading
+                          ? "Loading treatments..."
+                          : "Select a treatment"}
                       </option>
-                      <option value="Trauma & Orthopaedics">
-                        Trauma & Orthopaedics
-                      </option>
-                      <option value="Ophthalmology">Ophthalmology</option>
-                      <option value="Implant Dentistry">
-                        Implant Dentistry
-                      </option>
-                      <option value="Other Specialities">
-                        Other Specialities
-                      </option>
+                      {treatments.map((treatment) => (
+                        <option
+                          key={treatment.id || treatment.slug || treatment.name}
+                          value={treatment.name}
+                        >
+                          {treatment.name}
+                        </option>
+                      ))}
+                      <option value="General Enquiry">General Enquiry</option>
                     </select>
                   </div>
+                  {isError && (
+                    <p role="alert" className={styles.formError}>
+                      Treatment options could not be loaded. You can still
+                      submit a general enquiry.
+                    </p>
+                  )}
                   <div className="mb-3">
                     <input
                       type="email"
@@ -149,10 +248,18 @@ export default function ContactEnquiry() {
 
                       <input
                         type="tel"
-                        name="phone"
+                        name="contact_number"
                         placeholder="Mobile Number"
-                        value={formData.phone}
-                        onChange={handleChange}
+                        value={formData.contact_number}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            contact_number: e.target.value.replace(/[^0-9]/g, "").slice(0, 10),
+                          })
+                        }
+                        maxLength={10}
+                        pattern="[0-9]{10}"
+                        inputMode="numeric"
                         required
                       />
                     </div>
@@ -185,8 +292,12 @@ export default function ContactEnquiry() {
               </label>
 
               <div className={styles.buttonGroup}>
-                <button type="submit" className="commonBtn">
-                  Contact Our Team
+                <button
+                  type="submit"
+                  className="commonBtn"
+                  disabled={isSubmitting || !formData.consent}
+                >
+                  {isSubmitting ? "Sending..." : "Contact Our Team"}
                 </button>
               </div>
             </form>

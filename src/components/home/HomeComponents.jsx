@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Layout from "../layout/Layout";
 import Banner from "./banner/Banner";
 import SupportServices from "./support-services/SupportServices";
@@ -12,10 +12,24 @@ import UKMumbaiSupport from "./uk-mumbai-support/UKMumbaiSupport";
 import FAQ from "./faq/FAQ";
 import ContactEnquiry from "./contact-enquiry/ContactEnquiry";
 import { useGetHomeDataQuery } from "@/src/redux/api/homeApi";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const HomeComponents = () => {
-  const { data: homeData, isLoading: isHomeDataLoading } =
-    useGetHomeDataQuery();
+  const {
+    data: homeData,
+    isLoading: isHomeDataLoading,
+    isError: isHomeDataError,
+  } = useGetHomeDataQuery();
+
+  useEffect(() => {
+    if (!isHomeDataLoading && homeData) {
+      const refreshFrame = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+
+      return () => cancelAnimationFrame(refreshFrame);
+    }
+  }, [isHomeDataLoading, homeData]);
 
   return (
     <Layout>
@@ -23,12 +37,18 @@ const HomeComponents = () => {
       <SupportServices homeData={homeData?.data} />
       <PatientCare homeData={homeData?.data} />
       <OurPurpose homeData={homeData?.data} />
-      <MedicalSpecialities />
-      <ClinicalPanel />
-      <UKPatientAcquisition />
+      <MedicalSpecialities homeData={homeData?.data?.specialities} />
+      <ClinicalPanel homeData={homeData?.data?.clinical_panel} />
+      <UKPatientAcquisition homeData={homeData?.data?.section_images} />
       <PatientJourney />
-      <UKMumbaiSupport />
-      <FAQ />
+      <UKMumbaiSupport
+        homeData={homeData?.data?.section_images?.care_across_borders}
+      />
+      <FAQ
+        faqs={homeData?.data?.faqs}
+        isLoading={isHomeDataLoading}
+        isError={isHomeDataError}
+      />
       <ContactEnquiry />
     </Layout>
   );
