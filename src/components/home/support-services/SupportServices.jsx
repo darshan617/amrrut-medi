@@ -1,45 +1,31 @@
 import React from "react";
-import {
+import { FaShieldAlt, FaPlane, FaUserMd } from "react-icons/fa";
+
+import styles from "./SupportServices.module.css";
+
+const iconMap = {
   FaShieldAlt,
   FaPlane,
   FaUserMd,
-} from "react-icons/fa";
-import styles from "./SupportServices.module.css";
-const supportServices = [
-  {
-    id: 1,
-    icon: FaShieldAlt,
-    title: "UK-to-Mumbai Consultation Support",
-  },
-  {
-    id: 2,
-    icon: FaPlane,
-    title: "Personal Travel Assistance",
-  },
-  {
-    id: 3,
-    icon: FaUserMd,
-    title: "Dedicated Medical Care Support",
-  },
-];
-const SupportServices = () => {
+};
+
+const SupportServices = ({ homeData = {} }) => {
+  const { support_services = [] } = homeData;
+
   return (
     <section className={styles.supportSection}>
       <div className="container">
         <div className="grid d-flex justify-content-between supportGrid">
-          {supportServices.map((service) => {
-            const Icon = service.icon;
+          {support_services?.map((service, index) => {
+            const Icon = iconMap[service?.icon];
+
             return (
-              <div
-                className={`${styles.supportItem} supportItem`}
-                key={service.id}
-              >
+              <div className={`${styles.supportItem} supportItem`} key={index}>
                 <div className={`${styles.supportIcon} supportIcon`}>
-                  <Icon aria-hidden="true" />
+                  {Icon && <Icon aria-hidden="true" />}
                 </div>
-                <h3 className="div-text">
-                  {service.title}
-                </h3>
+
+                <h3 className="div-text">{service?.title}</h3>
               </div>
             );
           })}

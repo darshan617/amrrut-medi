@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -20,6 +20,8 @@ import {
 import doctorPhoto from "@/src/assets/images/doctors/dr-dhananjay-parab.jpg";
 import styles from "@/src/components/specialist/specialist-detail/SpecialistDetail.module.css";
 import { useGetDoctorDetailMutation } from "@/src/redux/api/doctorApi";
+import { useContactEnquiryMutation } from "@/src/redux/api/contactApi";
+import { useToast } from "@/src/custom-hooks/toast/ToastProvider";
 
 const RELATED_DOCTORS = [
   {
@@ -46,6 +48,8 @@ export default function SpecialistDetail() {
   const params = useParams();
   const slug = params?.slug;
 
+  const { showToast } = useToast();
+
   const [getDoctorDetail, { data: doctorDetail, isLoading, isError }] =
     useGetDoctorDetailMutation();
 
@@ -56,6 +60,61 @@ export default function SpecialistDetail() {
   }, [slug, getDoctorDetail]);
 
   const doctor = doctorDetail?.data;
+
+  const appointmentFormRef = useRef(null);
+
+  useEffect(() => {
+    if (!doctor) return;
+
+    if (window.location.hash === "#book-appointment-form") {
+      appointmentFormRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [doctor]);
+
+  const [contactEnquiry, { isLoading: isSending }] =
+    useContactEnquiryMutation();
+
+  useEffect(() => {}, [slug]);
+
+  const categories = doctor?.categories ?? [];
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (isSending) return;
+
+    const form = event.currentTarget;
+    const body = Object.fromEntries(new FormData(form));
+
+    body.doctor = String(slug)
+      .split("-")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ")
+      .replace(/^Dr /, "Dr. ");
+
+    try {
+      const response = await contactEnquiry(body).unwrap();
+
+      form.reset();
+
+      showToast(
+        response?.message ||
+          "Thank you. Your appointment request has been sent and our team will be in touch.",
+        "success",
+      );
+    } catch (error) {
+      const fieldErrors = Object.values(error?.data?.errors ?? {}).flat();
+
+      showToast(
+        fieldErrors.join(" ") ||
+          error?.data?.message ||
+          "Sorry, your request could not be sent. Please try again or email info@amrrutmed.com.",
+        "error",
+      );
+    }
+  };
 
   if (isLoading) {
     return (
@@ -459,10 +518,10 @@ export default function SpecialistDetail() {
 
             {/* Enquiry */}
             <form
+              ref={appointmentFormRef}
               className={`${styles.doctorPanel} ${styles.contactForm} ${styles.doctorEnquiry} mb-3`}
               id="book-appointment-form"
-              method="post"
-              action="#"
+              onSubmit={handleSubmit}
               aria-labelledby="doctor-form-title"
             >
               <div className={styles.doctorPanelHead}>
@@ -475,14 +534,11 @@ export default function SpecialistDetail() {
                 </h2>
               </div>
 
-              <input type="hidden" name="doctor" value={doctor?.title} />
-
               <div className="row g-3">
                 <div className="col-12 col-md-6">
                   <label htmlFor="patient-name" className="form-label">
                     Patient Name
                   </label>
-
                   <input
                     type="text"
                     className="form-control"
@@ -497,7 +553,6 @@ export default function SpecialistDetail() {
                   <label htmlFor="patient-email" className="form-label">
                     Email Address
                   </label>
-
                   <input
                     type="email"
                     className="form-control"
@@ -512,12 +567,11 @@ export default function SpecialistDetail() {
                   <label htmlFor="patient-phone" className="form-label">
                     Contact Number
                   </label>
-
                   <input
                     type="tel"
                     className="form-control"
                     id="patient-phone"
-                    name="phone"
+                    name="contact_number"
                     autoComplete="tel"
                     required
                   />
@@ -527,37 +581,37 @@ export default function SpecialistDetail() {
                   <label htmlFor="patient-country" className="form-label">
                     Country of Residence
                   </label>
-
                   <input
                     type="text"
                     className="form-control"
                     id="patient-country"
-                    name="country"
+                    name="country_of_residence"
                     autoComplete="country-name"
                     required
                   />
                 </div>
 
                 <div className="col-12">
-                  <label htmlFor="patient-interest" className="form-label">
+                  <label htmlFor="patient-treatment" className="form-label">
                     Service
                   </label>
-
                   <select
                     className="form-select"
-                    id="patient-interest"
-                    name="interest"
+                    id="patient-treatment"
+                    name="treatment_of_interest"
                     defaultValue=""
                     required
                   >
                     <option value="" disabled>
-                      Select an option
+                      Select a service
                     </option>
-                    {doctor?.services_offered?.map((tag, index) => (
-                      <option key={index} value={tag}>
-                        {tag}
-                      </option>
-                    ))}
+                    {categories
+                      .flatMap((category) => category.subcategories ?? [])
+                      .map((sub) => (
+                        <option key={sub.slug} value={sub.name}>
+                          {sub.name}
+                        </option>
+                      ))}
                   </select>
                 </div>
 
@@ -565,7 +619,6 @@ export default function SpecialistDetail() {
                   <label htmlFor="patient-message" className="form-label">
                     Message
                   </label>
-
                   <textarea
                     className="form-control"
                     id="patient-message"
@@ -575,8 +628,12 @@ export default function SpecialistDetail() {
                 </div>
 
                 <div className="col-12">
-                  <button type="submit" className="commonBtn">
-                    Submit Enquiry
+                  <button
+                    type="submit"
+                    className="commonBtn"
+                    disabled={isSending}
+                  >
+                    {isSending ? "Sending..." : "Submit Enquiry"}
                   </button>
                 </div>
               </div>

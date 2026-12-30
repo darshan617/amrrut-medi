@@ -1,16 +1,63 @@
+"use client";
+
 import React from "react";
 import styles from "@/src/components/contact-us/way-to-connect/WayToConnect.module.css";
 import { FaCheck } from "react-icons/fa";
+import { useContactEnquiryMutation } from "@/src/redux/api/contactApi";
+import { useToast } from "@/src/custom-hooks/toast/ToastProvider";
+
+const TREATMENTS = [
+  { value: "Knee Replacement", label: "Orthopaedics – Knee Replacement" },
+  { value: "Eye Care", label: "Ophthalmology – Eye Care" },
+  { value: "Advanced Dental Care", label: "Dentistry – Advanced Dental Care" },
+  { value: "General Enquiry", label: "General Enquiry" },
+];
 
 export const EnquiryFormContent = ({
   className = "",
   defaultTreatment = "",
 }) => {
+  const [contactEnquiry, { isLoading }] = useContactEnquiryMutation();
+  const { showToast } = useToast();
+
+  const initialTreatment =
+    TREATMENTS.find(
+      (t) => t.value === defaultTreatment || t.label === defaultTreatment,
+    )?.value ?? "";
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (isLoading) return;
+
+    const form = event.currentTarget;
+    const body = Object.fromEntries(new FormData(form));
+
+    try {
+      const response = await contactEnquiry(body).unwrap();
+
+      form.reset();
+
+      showToast(
+        response?.message ||
+          "Thank you. Your enquiry has been sent and our team will be in touch.",
+        "success",
+      );
+    } catch (error) {
+      const fieldErrors = Object.values(error?.data?.errors ?? {}).flat();
+
+      showToast(
+        fieldErrors.join(" ") ||
+          error?.data?.message ||
+          "Sorry, your enquiry could not be sent. Please try again or email info@amrrutmed.com.",
+        "error",
+      );
+    }
+  };
+
   return (
     <form
       className={`${styles.aboutPageWhoContent} ${styles.contactForm} ${className}`}
-      method="post"
-      action="#"
+      onSubmit={handleSubmit}
       aria-labelledby="contact-form-title"
     >
       <span className="section-title align-self-start whoAnim">
@@ -59,7 +106,7 @@ export const EnquiryFormContent = ({
             type="tel"
             className="form-control"
             id="phone"
-            name="phone"
+            name="contact_number"
             autoComplete="tel"
             required
           />
@@ -72,7 +119,7 @@ export const EnquiryFormContent = ({
             type="text"
             className="form-control"
             id="country"
-            name="country"
+            name="country_of_residence"
             autoComplete="country-name"
             required
           />
@@ -84,17 +131,19 @@ export const EnquiryFormContent = ({
           <select
             className="form-select"
             id="treatment"
-            name="treatment"
-            defaultValue={defaultTreatment}
+            name="treatment_of_interest"
+            key={initialTreatment}
+            defaultValue={initialTreatment}
             required
           >
             <option value="" disabled>
               Select a treatment
             </option>
-            <option>Orthopaedics – Knee Replacement</option>
-            <option>Ophthalmology – Eye Care</option>
-            <option>Dentistry – Advanced Dental Care</option>
-            <option>General Enquiry</option>
+            {TREATMENTS?.map((t) => (
+              <option key={t?.value} value={t?.value}>
+                {t?.label}
+              </option>
+            ))}
           </select>
         </div>
         <div className="col-12">
@@ -109,8 +158,8 @@ export const EnquiryFormContent = ({
           />
         </div>
         <div className="col-12">
-          <button type="submit" className="commonBtn">
-            Send My Enquiry
+          <button type="submit" className="commonBtn" disabled={isLoading}>
+            {isLoading ? "Sending..." : "Send My Enquiry"}
           </button>
         </div>
       </div>

@@ -14,7 +14,7 @@ const treatmentIcons = {
 
 export default function Treatments() {
   const [currentPage, setCurrentPage] = useState(1);
-  const perPage = 6;
+  const perPage = 3;
 
   const { data: treatments, isLoading, isError } = useGetTreatmentsQuery();
 
@@ -136,7 +136,7 @@ export default function Treatments() {
                   <li key={page}>
                     <button
                       type="button"
-                      className={currentPage === page ? "active" : ""}
+                      className={currentPage === page ? styles.active : ""}
                       aria-current={currentPage === page ? "page" : undefined}
                       onClick={() => handlePageChange(page)}
                     >
