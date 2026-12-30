@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { FaBriefcaseMedical, FaSliders, FaUserDoctor } from "react-icons/fa6";
 import styles from "@/src/components/specialist/Specialist.module.css";
@@ -9,6 +9,8 @@ import {
   useGetDoctorsQuery,
   useGetFilteredDoctorsQuery,
 } from "@/src/redux/api/doctorApi";
+
+const SEARCH_DELAY = 400;
 
 const initialFormData = {
   search: "",
@@ -19,24 +21,54 @@ const initialFormData = {
   language: "",
 };
 
-const getExperience = (doc) => {
-  const value = doc?.heading_4?.match(/\d+/)?.[0];
-
-  return value ? parseInt(value, 10) : -1;
-};
-
 export default function DoctorListing() {
   const [formData, setFormData] = useState(initialFormData);
-  const [doctorParams, setDoctorParams] = useState(undefined);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [perPage, setPerPage] = useState(10);
   const [sortBy, setSortBy] = useState("recommended");
   const [currentPage, setCurrentPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(formData.search.trim());
+    }, SEARCH_DELAY);
+
+    return () => clearTimeout(timer);
+  }, [formData.search]);
+
+  const doctorParams = useMemo(() => {
+    const params = {
+      search: debouncedSearch,
+      country: formData.country,
+      slug: formData.slug.join(","),
+      experience_min: Number(formData.experience_min),
+      education: formData.education,
+      language: formData.language,
+      sort_by: sortBy,
+      per_page: perPage,
+      page: currentPage,
+    };
+
+    return Object.fromEntries(
+      Object.entries(params).filter(([, value]) => value !== "" && value !== 0),
+    );
+  }, [
+    debouncedSearch,
+    formData.country,
+    formData.slug,
+    formData.experience_min,
+    formData.education,
+    formData.language,
+    sortBy,
+    perPage,
+    currentPage,
+  ]);
+
   const {
     data: doctors,
     isLoading,
-    isFetching: isApplyingFilters,
+    isFetching,
     isError,
   } = useGetDoctorsQuery(doctorParams);
 
@@ -66,29 +98,10 @@ export default function DoctorListing() {
     return list.filter((doc) => doc?.is_active);
   }, [doctors?.data]);
 
-  const sortedDoctors = useMemo(() => {
-    if (sortBy === "name_asc") {
-      return [...displayedDoctors].sort((a, b) =>
-        (a?.title || "").localeCompare(b?.title || ""),
-      );
-    }
-
-    if (sortBy === "experience") {
-      return [...displayedDoctors].sort(
-        (a, b) => getExperience(b) - getExperience(a),
-      );
-    }
-
-    return displayedDoctors;
-  }, [displayedDoctors, sortBy]);
-
-  const totalPages = Math.max(1, Math.ceil(sortedDoctors.length / perPage));
-  const activePage = Math.min(currentPage, totalPages);
-
-  const paginatedDoctors = sortedDoctors.slice(
-    (activePage - 1) * perPage,
-    activePage * perPage,
-  );
+  const pagination = doctors?.pagination || doctors?.data?.pagination;
+  const totalDoctors = pagination?.total ?? displayedDoctors.length;
+  const totalPages = pagination?.last_page || 1;
+  const activePage = currentPage;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -97,6 +110,7 @@ export default function DoctorListing() {
       ...prev,
       [name]: value,
     }));
+    setCurrentPage(1);
   };
 
   const handleCategoryChange = (e) => {
@@ -108,20 +122,12 @@ export default function DoctorListing() {
         ? [...prev.slug, value]
         : prev.slug.filter((slug) => slug !== value),
     }));
+    setCurrentPage(1);
   };
 
   const handlePerPageChange = (e) => {
-    const value = Number(e.target.value);
-
-    setPerPage(value);
+    setPerPage(Number(e.target.value));
     setCurrentPage(1);
-
-    if (doctorParams) {
-      setDoctorParams((prev) => ({
-        ...prev,
-        per_page: value,
-      }));
-    }
   };
 
   const handleSortChange = (e) => {
@@ -129,34 +135,9 @@ export default function DoctorListing() {
     setCurrentPage(1);
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    const params = {
-      search: formData.search.trim(),
-      country: formData.country,
-      slug: formData.slug.join(","),
-      experience_min: Number(formData.experience_min),
-      education: formData.education,
-      language: formData.language,
-      per_page: perPage,
-    };
-
-    setDoctorParams(
-      Object.fromEntries(
-        Object.entries(params).filter(
-          ([, value]) => value !== "" && value !== 0 && value != null,
-        ),
-      ),
-    );
-
-    setCurrentPage(1);
-    setShowFilters(false);
-  };
-
   const handleClear = () => {
     setFormData(initialFormData);
-    setDoctorParams(undefined);
+    setDebouncedSearch("");
     setPerPage(10);
     setSortBy("recommended");
     setCurrentPage(1);
@@ -191,10 +172,16 @@ export default function DoctorListing() {
         >
           <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <p className={`${styles.doctorCount} mb-0`} aria-live="polite">
-              <strong>{sortedDoctors.length}</strong>{" "}
-              <span>
-                {sortedDoctors.length === 1 ? "doctor found" : "doctors found"}
-              </span>
+              {isFetching ? (
+                <span>Searching...</span>
+              ) : (
+                <>
+                  <strong>{totalDoctors}</strong>{" "}
+                  <span>
+                    {totalDoctors === 1 ? "doctor found" : "doctors found"}
+                  </span>
+                </>
+              )}
             </p>
 
             <div className="d-flex flex-wrap align-items-center gap-3">
@@ -259,7 +246,7 @@ export default function DoctorListing() {
               <form
                 className={`${styles.doctorPanel} ${styles.contactForm}`}
                 aria-label="Filter doctors"
-                onSubmit={handleSubmit}
+                onSubmit={(e) => e.preventDefault()}
               >
                 <header
                   className={`${styles.doctorPanelHead} justify-content-between`}
@@ -480,14 +467,6 @@ export default function DoctorListing() {
                     ))}
                   </select>
                 </div>
-
-                <button
-                  type="submit"
-                  className="commonBtn w-100"
-                  disabled={isApplyingFilters}
-                >
-                  {isApplyingFilters ? "Applying..." : "Apply Filters"}
-                </button>
               </form>
             </div>
           </div>
@@ -500,7 +479,7 @@ export default function DoctorListing() {
               <div className="text-center py-5">
                 Unable to load doctors. Please try again.
               </div>
-            ) : sortedDoctors.length === 0 ? (
+            ) : displayedDoctors.length === 0 ? (
               <div className={`${styles.doctorPanel} ${styles.doctorEmpty}`}>
                 <span className={styles.aboutPageIcon} aria-hidden="true">
                   <FaUserDoctor />
@@ -523,7 +502,7 @@ export default function DoctorListing() {
               </div>
             ) : (
               <div id="doctor-list">
-                {paginatedDoctors.map((doc, index) => (
+                {displayedDoctors.map((doc, index) => (
                   <article
                     className={`${styles.doctorPanel} ${styles.doctorListingCard}`}
                     key={doc?.id || index}
@@ -607,7 +586,7 @@ export default function DoctorListing() {
                       </Link>
 
                       <Link
-                        href={`/doctor-details/${doc?.slug || ""}#book-appointment-form`}
+                        href={`/specialists/${doc?.slug || ""}#book-appointment-form`}
                         className="commonBtn"
                       >
                         Book Appointment

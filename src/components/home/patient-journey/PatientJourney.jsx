@@ -150,7 +150,14 @@ export default function PatientJourney() {
         });
       });
 
-      return () => mm.revert();
+      const refreshFrame = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+
+      return () => {
+        cancelAnimationFrame(refreshFrame);
+        mm.revert();
+      };
     },
     { scope: sectionRef }
   );
@@ -165,7 +172,7 @@ export default function PatientJourney() {
 
         <div className={styles.sectionHeader}>
           <span className="section-title" data-intro><span></span>  HIGH-TOUCH UK ONBOARDING</span>
-          <h2 className="title">Five Steps. <span> One Personalised Journey.</span></h2>
+          <h2 className="title titleAnim">Five Steps. <span> One Personalised Journey.</span></h2>
         </div>
 
         <div className={styles.journeyPanel}>

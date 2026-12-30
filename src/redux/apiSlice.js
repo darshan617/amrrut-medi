@@ -56,9 +56,6 @@ const baseQuery = async (args, api, extraOptions) => {
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery,
-  tagTypes: [
-    "treatments",
-    "doctors",
-  ],
+  tagTypes: ["treatments", "doctors", "home", "contact"],
   endpoints: (builder) => ({}),
 });

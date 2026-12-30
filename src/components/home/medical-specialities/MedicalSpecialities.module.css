@@ -1,12 +1,15 @@
-/* Uses your global CSS variables; fallbacks keep it working standalone */
 .section {
   position: relative;
+  width: 100%;
+  min-height: 100vh;
   overflow: hidden;
   background: #5e9cff1a;
+  isolation: isolate;
 }
-/* ---------- Left ---------- */
 .left {
-  padding: 4rem 1.5rem 2rem;
+  position: relative;
+  z-index: 2;
+  padding: 7rem 3rem 0 clamp(2rem, 6vw, 6rem);
 }
 @media (min-width: 992px) {
   .left {
@@ -28,6 +31,7 @@
 /* ---------- Deck (right) ---------- */
 .deck {
   position: relative;
+  z-index: 1;
   display: grid;
   gap: 1.5rem;
   padding: 1.5rem;

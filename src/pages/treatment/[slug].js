@@ -1,5 +1,4 @@
 import { useRouter } from "next/router";
-import Head from "next/head";
 import CtaSection from "@/src/common-components/cta-section/CtaSection";
 import Layout from "@/src/components/layout/Layout";
 import TreatmentDetail from "@/src/components/treatments/treatment-detail/TreatmentDetail";
@@ -14,10 +13,6 @@ export default function TreatmentPage() {
 
   return (
     <Layout>
-      <Head>
-        <title>Treatment Details | Amrrut Medi</title>
-      </Head>
-
       <TreatmentDetail slug={slug} />
 
       <CtaSection
