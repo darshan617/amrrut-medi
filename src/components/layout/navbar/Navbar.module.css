@@ -69,6 +69,7 @@
 .mobileLogo {
   display: none;
 }
+
 /* DESKTOP NAVIGATION */
 
 .desktopNav {
@@ -94,8 +95,7 @@
 
 /* CONSULTATION BUTTON */
 
-.consultButton,
-.mobileCTA {
+.consultButton {
   min-height: 56px;
   padding: 0 32px;
   display: inline-flex;
@@ -112,8 +112,7 @@
   transition: all 0.3s ease;
 }
 
-.consultButton:hover,
-.mobileCTA:hover {
+.consultButton:hover {
   background: var(--c-001D77);
   color: var(--c-ffffff) !important;
 }
@@ -145,21 +144,6 @@
     opacity 0.2s ease;
 }
 
-/* HAMBURGER ANIMATION */
-
-.menuToggleActive span:nth-child(1) {
-  transform: translateY(8px) rotate(45deg);
-}
-
-.menuToggleActive span:nth-child(2) {
-  opacity: 0;
-  transform: scaleX(0);
-}
-
-.menuToggleActive span:nth-child(3) {
-  transform: translateY(-8px) rotate(-45deg);
-}
-
 /* OVERLAY */
 
 .overlay {
@@ -177,10 +161,9 @@
 .overlayActive {
   opacity: 1;
   visibility: visible;
-  transition-delay: 0.25s;
 }
 
-/* OFFCANVAS: circle reveal from the top right corner */
+/* MOBILE MENU: blue gradient, circle reveal from the top right */
 
 .offcanvas {
   position: fixed;
@@ -191,127 +174,176 @@
   height: 100vh;
   height: 100dvh;
   padding: 25px;
-  background: var(--c-ffffff);
-  z-index: 1001;
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 1001;
+  color: var(--c-ffffff);
+  background:
+    radial-gradient(circle at 100% 0, rgba(255, 255, 255, 0.12) 0 130px, transparent 131px),
+    radial-gradient(circle at 0 88%, rgba(255, 255, 255, 0.08) 0 110px, transparent 111px),
+    linear-gradient(160deg, var(--c-2045B7), var(--c-001D77));
   visibility: hidden;
   clip-path: circle(0 at calc(100% - 45px) 45px);
   transition:
-    clip-path 0.7s cubic-bezier(0.77, 0, 0.18, 1),
-    visibility 0.7s;
+    clip-path 0.75s cubic-bezier(0.77, 0, 0.18, 1),
+    visibility 0.75s;
 }
 
 .offcanvasActive {
   visibility: visible;
   clip-path: circle(150% at calc(100% - 45px) 45px);
-  transition-delay: 0.25s;
 }
 
-/* Menu links flip up one by one */
-
-.offcanvasActive .mobileNav a,
-.offcanvasActive .mobileCTA {
-  animation: menuItemIn 0.6s ease backwards;
-}
-
-.offcanvasActive .mobileNav a:nth-child(1) {
-  animation-delay: 0.55s;
-}
-
-.offcanvasActive .mobileNav a:nth-child(2) {
-  animation-delay: 0.63s;
-}
-
-.offcanvasActive .mobileNav a:nth-child(3) {
-  animation-delay: 0.71s;
-}
-
-.offcanvasActive .mobileNav a:nth-child(4) {
-  animation-delay: 0.79s;
-}
-
-.offcanvasActive .mobileNav a:nth-child(5) {
-  animation-delay: 0.87s;
-}
-
-.offcanvasActive .mobileCTA {
-  animation-delay: 0.95s;
-}
-
-@keyframes menuItemIn {
-  from {
-    opacity: 0;
-    transform: perspective(600px) translateY(40px) rotateX(-70deg);
-  }
-
-  to {
-    opacity: 1;
-    transform: perspective(600px) translateY(0) rotateX(0);
-  }
-}
-
-/* OFFCANVAS HEADER */
+/* MENU HEADER */
 
 .offcanvasHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 25px;
-  border-bottom: 1px solid #eeeeee;
+  flex-shrink: 0;
 }
 
-.offcanvasHeader img {
-  width: 150px;
+/* White pill, because the JPG logo has its own background */
+.offcanvasLogo {
+  display: flex;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--c-ffffff);
+}
+
+.offcanvasLogo img {
+  width: 130px;
   height: auto;
   object-fit: contain;
 }
 
 .closeButton {
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: #f2f5fb;
+  background: var(--c-ffffff);
   color: var(--c-2045B7);
   font-size: var(--fs-32);
+  line-height: 1;
   cursor: pointer;
 }
 
-/* MOBILE NAVIGATION */
+/* MENU LINKS */
 
 .mobileNav {
   display: flex;
   flex-direction: column;
-  margin-top: 25px;
+  flex-shrink: 0;
+  margin: 16px 0 24px;
 }
 
 .mobileNav a {
-  padding: 18px 5px;
-  border-bottom: 1px solid #eeeeee;
-  color: var(--c-202025);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--c-ffffff);
+  font-family: var(--font-Manrope);
+  text-decoration: none;
+}
+
+.iconBox {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.mobileNav a:hover .iconBox,
+.mobileNav a:active .iconBox {
+  background: var(--c-ffffff);
+  color: var(--c-2045B7);
+}
+
+.mobileNav strong {
+  display: block;
+  font-size: var(--fs-16);
+  line-height: var(--lh-24);
+  font-weight: var(--fw-SemiBold);
+}
+
+.mobileNav small {
+  display: block;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.arrow {
+  margin-left: auto;
+  font-size: 24px;
+  opacity: 0.6;
+}
+
+/* MENU BUTTON */
+
+.mobileCTA {
+  width: 100%;
+  min-height: 56px;
+  margin-top: auto;
+  padding: 0 32px;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50px;
+  background: var(--c-ffffff);
+  color: var(--c-001D77);
   font-family: var(--font-Manrope);
   font-size: var(--fs-16);
   line-height: var(--lh-24);
   font-weight: var(--fw-SemiBold);
   text-decoration: none;
-  transition: all 0.3s ease;
 }
 
-.mobileNav a:hover {
-  color: var(--c-2045B7);
-  padding-left: 12px;
+/* Links and button slide in one by one */
+
+.offcanvasActive .mobileNav a {
+  animation: menuItemIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(0.35s + var(--i) * 0.07s);
 }
 
-/* MOBILE CTA */
+.offcanvasActive .mobileCTA {
+  animation: menuItemIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.7s backwards;
+}
 
-.mobileCTA {
-  width: 100%;
-  margin-top: 30px;
+@keyframes menuItemIn {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .offcanvas,
+  .overlay {
+    transition: none;
+  }
+
+  .offcanvasActive .mobileNav a,
+  .offcanvasActive .mobileCTA {
+    animation: none;
+  }
 }
 
 /* RESPONSIVE */
@@ -331,6 +363,7 @@
 }
 
 @media (max-width: 991px) {
+
   .desktopNav,
   .consultButton,
   .desktopCTA {
@@ -340,6 +373,7 @@
   .menuToggle {
     display: flex;
   }
+
   .scrolled {
     padding: 6px 0px;
   }
@@ -349,6 +383,7 @@
   .desktopLogo {
     display: none;
   }
+
   .mobileLogo {
     display: block;
   }
@@ -369,7 +404,8 @@
   }
 
   .offcanvas {
-    width: 340px;
+    width: 100%;
+    max-width: 100%;
     padding: 20px;
   }
 }

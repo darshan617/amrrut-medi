@@ -7,14 +7,10 @@ import {
   FaVideo,
   FaMicroscope,
   FaFolderOpen,
-  FaClock,
 } from "react-icons/fa";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import styles from "./UKPatientAcquisition.module.css";
-import ukPatientImage from "@/src/assets/images/uk-patient-acquisition.jpg";
-import ukHomeVisitImage from "@/src/assets/images/uk-home-visits.jpg";
-import Link from "next/link";
 gsap.registerPlugin(ScrollTrigger);
 const onboardingSteps = [
   {
@@ -77,9 +73,14 @@ const acquisitionMethods = [
       "Clear treatment information, transparent pricing and specialist introduction videos.",
   },
 ];
-export default function UKPatientAcquisition() {
+export default function UKPatientAcquisition({ homeData }) {
   const sectionRef = useRef(null);
   const onboardingRef = useRef(null);
+  const acquisitionImage = homeData?.uk_patient_acquisition?.image_url;
+  const onboardingImage = homeData?.high_touch_uk_onboarding?.image_url;
+  const [onboardingWidth = 1200, onboardingHeight = 691] =
+    homeData?.high_touch_uk_onboarding?.size_ratio?.split(":").map(Number) || [];
+
   useEffect(() => {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
@@ -167,11 +168,15 @@ export default function UKPatientAcquisition() {
         <div className="container">
           <div className={styles.acquisitionWrapper}>
             <div className={`${styles.imageWrapper} acquisitionImageAnim`}>
-              <Image
-                src={ukPatientImage}
-                alt="Doctor consulting and supporting a patient"
-                className={styles.patientImage}
-              />
+              {acquisitionImage && (
+                <Image
+                  src={acquisitionImage}
+                  alt="Doctor consulting and supporting a patient"
+                  className={styles.patientImage}
+                  fill
+                  unoptimized
+                />
+              )}
             </div>
             <div className={styles.contentPanel}>
               <div className={styles.contentInner}>
@@ -185,15 +190,15 @@ export default function UKPatientAcquisition() {
                   How We Reach & <span>Qualify UK Patients</span>
                 </h2>
                 <div className={styles.methodList}>
-                  {acquisitionMethods.map((item) => (
+                  {acquisitionMethods?.map((item) => (
                     <div
                       className={`${styles.methodItem} acquisitionItemAnim`}
-                      key={item.id}
+                      key={item?.id}
                     >
-                      <div className={styles.iconWrapper}>{item.icon}</div>
+                      <div className={styles.iconWrapper}>{item?.icon}</div>
                       <div className={styles.methodContent}>
-                        <h3>{item.title}</h3>
-                        <p>{item.description}</p>
+                        <h3>{item?.title}</h3>
+                        <p>{item?.description}</p>
                       </div>
                     </div>
                   ))}
@@ -227,12 +232,16 @@ export default function UKPatientAcquisition() {
           <div className={styles.onboardingGrid}>
             <div className={`${styles.onboardingVisual} onboardingImageAnim`}>
               <div className={styles.onboardingImage}>
-                <Image
-                  src={ukHomeVisitImage}
-                  alt="UK family reviewing consultation documents with a care coordinator"
-                  className={styles.onboardingPhoto}
-                  style={{ width: "100%", height: "auto" }}
-                />
+                {onboardingImage && (
+                  <Image
+                    src={onboardingImage}
+                    alt="UK family reviewing consultation documents with a care coordinator"
+                    className={styles.onboardingPhoto}
+                    width={onboardingWidth}
+                    height={onboardingHeight}
+                    unoptimized
+                  />
+                )}
               </div>
             </div>
             <div className={styles.onboardingContent}>
@@ -240,25 +249,25 @@ export default function UKPatientAcquisition() {
                 {onboardingSteps.map((step) => (
                   <li
                     className={`${styles.onboardingItem} onboardingContentAnim`}
-                    key={step.id}
+                    key={step?.id}
                   >
                     <span className={styles.onboardingNumber}>
-                      {String(step.id).padStart(2, "0")}
+                      {String(step?.id).padStart(2, "0")}
                     </span>
                     <div className={styles.onboardingCard}>
                       <span className={styles.onboardingCardIcon}>
-                        {step.icon}
+                        {step?.icon}
                       </span>
                       <div>
-                        <h3>{step.title}</h3>
-                        <p>{step.description}</p>
+                        <h3>{step?.title}</h3>
+                        <p>{step?.description}</p>
                       </div>
                     </div>
                   </li>
                 ))}
               </ol>
               <ul className={`${styles.onboardingChips} onboardingContentAnim`}>
-                {onboardingHighlights.map((item) => (
+                {onboardingHighlights?.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>

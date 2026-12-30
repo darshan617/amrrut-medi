@@ -6,9 +6,9 @@ import { store } from "@/src/redux/store";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@/src/styles/globals.css";
 // GSAP
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
-import { SplitText } from "gsap/dist/SplitText";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import { ToastProvider } from "@/src/custom-hooks/toast/ToastProvider";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);

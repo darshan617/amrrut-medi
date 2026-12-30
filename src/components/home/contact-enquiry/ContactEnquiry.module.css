@@ -84,6 +84,11 @@
 .formControl option {
   color: var(--c-202025);
 }
+.formError {
+  margin: -8px 0 16px;
+  color: #b42318;
+  font-size: var(--fs-14);
+}
 .messageField {
   min-height: 122px;
   height: 122px;
@@ -181,6 +186,10 @@
   justify-content: center;
   gap: 10px;
   text-decoration: none;
+}
+.buttonGroup :global(.commonBtn:disabled) {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 .secondaryBtn {
   display: inline-flex;

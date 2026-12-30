@@ -8,41 +8,12 @@ import styles from "./MedicalSpecialities.module.css";
 import boneIcon from "@/src/assets/images/icons/bone.png";
 import eyeIcon from "@/src/assets/images/icons/eye.png";
 import toothIcon from "@/src/assets/images/icons/tooth.png";
-import traumaImage from "@/src/assets/images/specialities/trauma-orthopaedics.jpg";
-import ophthalmologyImage from "@/src/assets/images/specialities/ophthalmology.jpg";
-import dentistryImage from "@/src/assets/images/specialities/implant-dentistry.jpg";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-const specialities = [
-  {
-    id: "trauma-orthopaedics",
-    title: "Trauma & Orthopaedics",
-    image: traumaImage,
-    icon: boneIcon,
-    alt: "Orthopaedic surgeon reviewing an X-ray with a patient",
-    description:
-      "Explore specialist care for knee and hip conditions, joint pain, mobility concerns and orthopaedic needs. Connect with experienced orthopaedic surgeons to understand suitable treatment options, from joint assessments to advanced surgical procedures.",
-  },
-  {
-    id: "ophthalmology",
-    title: "Ophthalmology",
-    image: ophthalmologyImage,
-    icon: eyeIcon,
-    alt: "Ophthalmologist examining a patient's eyes",
-    description:
-      "Access detailed eye assessments for vision concerns, comprehensive eye evaluations and advanced ophthalmic care, with guidance tailored to individual needs.",
-  },
-  {
-    id: "implant-dentistry",
-    title: "Implant Dentistry",
-    image: dentistryImage,
-    icon: toothIcon,
-    alt: "Dentist treating a smiling patient",
-    description:
-      "Personalised dental consultations, implant treatment planning and restorative care focused on improving oral health, restoring smiles and supporting long-term dental wellbeing.",
-  },
-];
+const EMPTY_ITEMS = [];
+
+const FALLBACK_ICONS = [boneIcon, eyeIcon, toothIcon];
 
 const CARD_WIDTHS = ["100%", "92%", "82%"];
 
@@ -50,12 +21,17 @@ const PEEK_X = 0;
 const PEEK_Y = 88;
 const CARD_GAP = 12;
 
-export default function MedicalSpecialities() {
+export default function MedicalSpecialities({ homeData = {} }) {
   const sectionRef = useRef(null);
+
+  const { tag, heading_accent, heading, items = EMPTY_ITEMS } = homeData;
 
   useGSAP(
     () => {
       const section = sectionRef.current;
+
+      if (!section || !items.length) return;
+
       const mm = gsap.matchMedia();
       const q = gsap.utils.selector(section);
 
@@ -64,11 +40,11 @@ export default function MedicalSpecialities() {
         () => {
           const cards = q("[data-card]");
 
-          if (cards.length !== 3) return;
+          if (!cards.length) return;
 
           cards.forEach((card, index) => {
             gsap.set(card, {
-              width: CARD_WIDTHS[index],
+              width: CARD_WIDTHS[index] || "100%",
               right: 0,
               left: "auto",
               x: 0,
@@ -80,7 +56,7 @@ export default function MedicalSpecialities() {
           });
 
           gsap.from(q("[data-intro]"), {
-            opacity: 1,
+            opacity: 0,
             y: 25,
             duration: 0.8,
             stagger: 0.12,
@@ -107,8 +83,10 @@ export default function MedicalSpecialities() {
             scrollTrigger: {
               trigger: section,
               start: "top top",
-              end: () => `+=${window.innerHeight * 3}`,
+              end: () => `+=${window.innerHeight * cards.length}`,
               pin: true,
+              pinSpacing: true,
+              refreshPriority: 1,
               scrub: 0.8,
               anticipatePin: 1,
               invalidateOnRefresh: true,
@@ -147,21 +125,29 @@ export default function MedicalSpecialities() {
             });
           });
 
-          const topY = -(2 * (PEEK_Y + CARD_GAP));
+          if (cards.length > 1) {
+            const topY = -((cards.length - 1) * (PEEK_Y + CARD_GAP));
 
-          timeline.to(cards[1], {
-            y: topY,
-            duration: 0.6,
-            ease: "power1.inOut",
-          });
-
-          timeline.to(cards[2], {
-            y: topY,
-            duration: 0.6,
-            ease: "power1.inOut",
-          });
+            cards.slice(1).forEach((card) => {
+              timeline.to(card, {
+                y: topY,
+                duration: 0.6,
+                ease: "power1.inOut",
+              });
+            });
+          }
 
           timeline.to({}, { duration: 0.3 });
+
+          const refreshFrame = requestAnimationFrame(() => {
+            ScrollTrigger.refresh();
+          });
+
+          return () => {
+            cancelAnimationFrame(refreshFrame);
+            timeline.scrollTrigger?.kill();
+            timeline.kill();
+          };
         },
       );
 
@@ -172,6 +158,7 @@ export default function MedicalSpecialities() {
         gsap.set(cards, {
           clearProps: "all",
         });
+
         gsap.set(introAndCards, {
           opacity: 1,
           y: 0,
@@ -202,7 +189,11 @@ export default function MedicalSpecialities() {
 
       return () => mm.revert();
     },
-    { scope: sectionRef },
+    {
+      scope: sectionRef,
+      dependencies: [items],
+      revertOnUpdate: true,
+    },
   );
 
   return (
@@ -218,7 +209,7 @@ export default function MedicalSpecialities() {
             <div className={styles.leftContent}>
               <span className="section-title" data-intro>
                 <span></span>
-                Our Medical Specialities
+                {tag || "Our Medical Specialities"}
               </span>
 
               <h2
@@ -226,48 +217,65 @@ export default function MedicalSpecialities() {
                 className={styles.heading}
                 data-intro
               >
-                <span className={styles.accent}>Three Specialities</span>
+                <span className={styles.accent}>
+                  {heading_accent || "Three Specialities"}
+                </span>
                 <br />
-                One Commitment To Your Wellbeing.
+                {heading || "One Commitment To Your Wellbeing."}
               </h2>
 
-              <Link href="/specialists" className="commonBtn " data-intro>
+              <Link href="/specialists" className="commonBtn" data-intro>
                 Explore Our Specialities
               </Link>
             </div>
           </div>
 
-          <div className={`col-lg-7 col-12 px-0`}>
+          <div className="col-lg-7 col-12 px-0">
             <div className={styles.deck} data-deck id="specialities-list">
-              {specialities.map((item, index) => (
-                <article
-                  key={item.id}
-                  data-card
-                  className={`${styles.card} ${styles[`card${index + 1}`]}`}
-                >
-                  <Image
-                    src={item.icon}
-                    alt=""
-                    aria-hidden="true"
-                    className={styles.cardIcon}
-                  />
+              {items?.map((item, index) => {
+                const cardIcon =
+                  item?.icon_url ||
+                  item?.icon_image ||
+                  FALLBACK_ICONS[index % FALLBACK_ICONS.length];
 
-                  <div className={styles.media}>
-                    <Image
-                      src={item.image}
-                      alt={item.alt}
-                      fill
-                      className={styles.img}
-                    />
-                  </div>
+                const cardImage = item?.image_url;
 
-                  <div className={styles.cardContent}>
-                    <h3 className={styles.cardTitle}>{item.title}</h3>
+                return (
+                  <article
+                    key={item?.id || item?.slug || item?.title || index}
+                    data-card
+                    className={`${styles.card} ${styles[`card${index + 1}`] || ""}`}
+                  >
+                    {cardIcon && (
+                      <Image
+                        src={cardIcon}
+                        alt=""
+                        aria-hidden="true"
+                        className={styles.cardIcon}
+                        unoptimized
+                      />
+                    )}
 
-                    <p className={styles.cardText}>{item.description}</p>
-                  </div>
-                </article>
-              ))}
+                    {cardImage && (
+                      <div className={styles.media}>
+                        <Image
+                          src={cardImage}
+                          alt={item?.alt || item?.title || "Medical speciality"}
+                          fill
+                          className={styles.img}
+                          unoptimized
+                        />
+                      </div>
+                    )}
+
+                    <div className={styles.cardContent}>
+                      <h3 className={styles.cardTitle}>{item?.title}</h3>
+
+                      <p className={styles.cardText}>{item?.description}</p>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </div>

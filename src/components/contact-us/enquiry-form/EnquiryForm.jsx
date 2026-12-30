@@ -39,7 +39,7 @@ export const EnquiryFormContent = ({
 
       showToast(
         response?.message ||
-          "Thank you. Your enquiry has been sent and our team will be in touch.",
+        "Thank you. Your enquiry has been sent and our team will be in touch.",
         "success",
       );
     } catch (error) {
@@ -47,8 +47,8 @@ export const EnquiryFormContent = ({
 
       showToast(
         fieldErrors.join(" ") ||
-          error?.data?.message ||
-          "Sorry, your enquiry could not be sent. Please try again or email info@amrrutmed.com.",
+        error?.data?.message ||
+        "Sorry, your enquiry could not be sent. Please try again or email info@amrrutmed.com.",
         "error",
       );
     }
@@ -108,6 +108,12 @@ export const EnquiryFormContent = ({
             id="phone"
             name="contact_number"
             autoComplete="tel"
+            maxLength={10}
+            pattern="[0-9]{10}"
+            inputMode="numeric"
+            onInput={(e) => {
+              e.target.value = e.target.value.replace(/[^0-9]/g, "").slice(0, 10);
+            }}
             required
           />
         </div>

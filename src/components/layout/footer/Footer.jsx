@@ -4,9 +4,20 @@ import Link from "next/link";
 import { FaWhatsapp, FaFacebookF, FaInstagram } from "react-icons/fa";
 import { FiPhone, FiMail } from "react-icons/fi";
 import FooterLogo from "@/src/assets/images/footer-logo.png";
+import { useGetTreatmentsQuery } from "@/src/redux/api/treatmentApi";
 import styles from "./Footer.module.css";
 
 const Footer = () => {
+  const {
+    data: treatmentsResponse,
+    isLoading: isLoadingTreatments,
+    isError: hasTreatmentsError,
+  } = useGetTreatmentsQuery();
+  const treatmentList = Array.isArray(treatmentsResponse?.data)
+    ? treatmentsResponse.data
+    : [];
+  const topTreatments = treatmentList.slice(0, 5);
+
   return (
     <footer className={styles.footerSection}>
       <div className="container">
@@ -74,9 +85,9 @@ const Footer = () => {
                 <li>
                   <Link href="/contact-us">Contact Us</Link>
                 </li>
-                <li>
+                {/* <li>
                   <Link href="/faq">Frequently Asked Questions</Link>
-                </li>
+                </li> */}
               </ul>
             </div>
           </div>
@@ -86,17 +97,26 @@ const Footer = () => {
               <h4 className={styles.footerHeading}>OUR SPECIALITIES</h4>
 
               <ul className={styles.footerLinks}>
-                <li>
-                  <Link href="#trauma-orthopaedics">
-                    Trauma &amp; Orthopaedics
-                  </Link>
-                </li>
-                <li>
-                  <Link href="#ophthalmology">Ophthalmology</Link>
-                </li>
-                <li>
-                  <Link href="#implant-dentistry">Implant Dentistry</Link>
-                </li>
+                {isLoadingTreatments ? (
+                  <li>Loading treatments...</li>
+                ) : hasTreatmentsError ? (
+                  <li>Unable to load treatments.</li>
+                ) : topTreatments.length ? (
+                  topTreatments.map((treatment) => (
+                    <li key={treatment.id || treatment.slug}>
+                      <Link href={`/treatment/${treatment.slug}`}>
+                        {treatment.name}
+                      </Link>
+                    </li>
+                  ))
+                ) : (
+                  <li>No treatments available.</li>
+                )}
+                {treatmentList.length > 4 && (
+                  <li>
+                    <Link href="/treatment">View All Treatments</Link>
+                  </li>
+                )}
               </ul>
             </div>
           </div>
