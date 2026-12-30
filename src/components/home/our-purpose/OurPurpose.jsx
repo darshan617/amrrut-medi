@@ -1,76 +1,64 @@
 import React from "react";
-import {
+import { FaUsers, FaConciergeBell, FaReceipt } from "react-icons/fa";
+import styles from "./OurPurpose.module.css";
+
+const iconMap = {
   FaUsers,
   FaConciergeBell,
   FaReceipt,
-} from "react-icons/fa";
-import styles from "./OurPurpose.module.css";
+};
 
-const OurPurpose = () => {
+const OurPurpose = ({ homeData = {} }) => {
+  const { our_purpose = {} } = homeData;
+  const { items = [] } = our_purpose;
+
+  const titleLines = our_purpose?.title?.split("↵") || [];
+
   return (
     <section className={styles.purposeSection} id="our-purpose">
       <div className="container">
         <div className={styles.purposeHeader}>
           <span className="section-title contentAnim">
-            <span></span>Our Purpose
+            <span></span>
+            {our_purpose?.tag}
           </span>
+
           <h2 className="title contentAnim">
-            More Than A Connection,
-            <br />
-            <span className="contentAnim">A Complete Support System</span>
+            {titleLines[0]}
+            {titleLines.length > 1 && (
+              <>
+                <br />
+                <span className="contentAnim">{titleLines[1]}</span>
+              </>
+            )}
           </h2>
         </div>
 
         <div className="row g-0">
-          <div className="col-lg-4 col-md-4 col-12">
-            <div className={styles.purposeCard}>
-              <div className={styles.purposeIcon}>
-                <FaUsers aria-hidden="true" />
+          {items.map((item, index) => {
+            const Icon = iconMap[item?.icon];
+
+            return (
+              <div className="col-lg-4 col-md-4 col-12" key={index}>
+                <div className={styles.purposeCard}>
+                  <div className={styles.purposeIcon}>
+                    {Icon && (
+                      <Icon
+                        aria-hidden="true"
+                        className={
+                          item?.icon === "FaReceipt" ? "icon-size" : ""
+                        }
+                      />
+                    )}
+                  </div>
+
+                  <h3 className="contentAnim">{item?.title}</h3>
+
+                  <p className="contentAnim">{item?.description}</p>
+                </div>
               </div>
-
-              <h3 className="contentAnim">
-              Zero Acquisition Cost
-              </h3>
-
-              <p className="contentAnim">
-                We connect UK patients with relevant medical specialists through
-                direct outreach, initial discussions and pre-screening
-                coordination.
-              </p>
-            </div>
-          </div>
-
-          <div className="col-lg-4 col-md-4 col-12">
-            <div className={styles.purposeCard}>
-              <div className={styles.purposeIcon}>
-                <FaConciergeBell aria-hidden="true" />
-              </div>
-
-              <h3 className="contentAnim">Non-Clinical Concierge</h3>
-
-              <p className="contentAnim">
-                From visa guidance and flight arrangements to accommodation,
-                recovery stays and personal escorts, we help organise the
-                practical details of your journey.
-              </p>
-            </div>
-          </div>
-
-          <div className="col-lg-4 col-md-4 col-12">
-            <div className={styles.purposeCard}>
-              <div className={styles.purposeIcon}>
-                <FaReceipt aria-hidden="true" className="icon-size" />
-              </div>
-
-              <h3 className="contentAnim">Direct Hospital Billing</h3>
-
-              <p className="contentAnim">
-                Hospital invoices are settled directly with the respective
-                medical facilities, helping maintain clarity around
-                treatment-related payments.
-              </p>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </div>
     </section>

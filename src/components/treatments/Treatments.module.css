@@ -414,6 +414,50 @@
   gap: 16px;
   margin-top: 28px;
 }
+
+.doctorPager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+  margin: 40px 0 0;
+  list-style: none;
+}
+
+.doctorPager li {
+  margin: 0;
+  padding: 0;
+}
+
+.doctorPager button {
+  min-width: 42px;
+  height: 42px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background: #fff;
+  color: #0b2b8c;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.doctorPager button:hover:not(:disabled),
+.doctorPager button.active {
+  background: #0b2b8c;
+  border-color: #0b2b8c;
+  color: #fff;
+}
+
+.doctorPager button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 /* ========== Responsive ========== */
 
 /* Large desktops */
@@ -583,6 +627,17 @@
   }
   .treatmentAsideLinks a {
     padding: 12px;
+  }
+  .doctorPager {
+    gap: 6px;
+    margin-top: 25px;
+  }
+
+  .doctorPager button {
+    min-width: 34px;
+    height: 36px;
+    padding: 0 8px;
+    font-size: 13px;
   }
 }
 

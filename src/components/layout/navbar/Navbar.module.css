@@ -62,6 +62,13 @@
   object-fit: contain;
 }
 
+.desktopLogo {
+  display: block;
+}
+
+.mobileLogo {
+  display: none;
+}
 /* DESKTOP NAVIGATION */
 
 .desktopNav {
@@ -338,6 +345,19 @@
   }
 }
 
+@media (max-width: 767px) {
+  .desktopLogo {
+    display: none;
+  }
+  .mobileLogo {
+    display: block;
+  }
+
+  .logo img {
+    width: 80px;
+  }
+}
+
 @media (max-width: 575px) {
   .pageHeader {
     padding: 8px 10px;
@@ -346,10 +366,6 @@
   .navbar {
     min-height: 65px;
     padding: 7px 15px;
-  }
-
-  .logo img {
-    width: 140px;
   }
 
   .offcanvas {

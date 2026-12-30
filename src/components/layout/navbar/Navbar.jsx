@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import logo from "@/src/assets/images/amrrut-logo.jpg";
+import mobileLogo from "@/src/assets/images/mobile-logo.png";
 import styles from "./Navbar.module.css";
 
 const Navbar = () => {
@@ -37,7 +38,16 @@ const Navbar = () => {
         <div className={styles.navbar}>
           {/* Logo */}
           <Link href="/" className={styles.logo}>
-            <Image src={logo} alt="Amrrut Medi Assistance" priority />
+            <Image
+              src={logo}
+              alt="Amrrut Medi Assistance"
+              className={styles.desktopLogo}
+            />
+            <Image
+              src={mobileLogo}
+              alt="Amrrut Medi Assistance"
+              className={styles.mobileLogo}
+            />
           </Link>
 
           {/* Desktop Navigation */}

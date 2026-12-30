@@ -46,19 +46,19 @@ const WayToConnect = () => {
           </div>
         </div>
         <div className="row g-4">
-          {contactWays.map((way) => (
+          {contactWays?.map((way) => (
             <div
               className="col-12 col-md-6 col-lg-4 contentAnim"
-              key={way.title}
+              key={way?.title}
             >
               <article className={`${styles.aboutPageCard} contact-way-card`}>
                 <span className={`${styles.aboutPageIcon}`} aria-hidden="true">
-                  {way.icon}
+                  {way?.icon}
                 </span>
-                <h3 className="div-title">{way.title}</h3>
-                <p className="p-content">{way.text}</p>
-                <Link href={way.href} className={`${styles.contactWayLink}`}>
-                  {way.linkText} <FaArrowRight />
+                <h3 className="div-title">{way?.title}</h3>
+                <p className="p-content">{way?.text}</p>
+                <Link href={way?.href} className={`${styles.contactWayLink}`}>
+                  {way?.linkText} <FaArrowRight />
                 </Link>
               </article>
             </div>

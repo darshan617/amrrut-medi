@@ -2,12 +2,20 @@ import React from "react";
 import Link from "next/link";
 import styles from "./Banner.module.css";
 
-const Banner = () => {
+const Banner = ({ homeData = {} }) => {
+  const {
+    title,
+    description,
+    video_url,
+    poster_image_url,
+    buttons = [],
+  } = homeData;
+
+  const primaryButton = buttons.find((button) => button.type === "primary");
+  const secondaryButton = buttons.find((button) => button.type === "secondary");
+
   return (
-    <section
-      className={`${styles.heroSection} sitePadding`}
-    >
-     
+    <section className={`${styles.heroSection} sitePadding`}>
       <video
         className={styles.heroVideo}
         autoPlay
@@ -15,11 +23,11 @@ const Banner = () => {
         loop
         playsInline
         preload="auto"
-        poster="/images/videos/hero-poster.jpg"
+        poster={poster_image_url || "/images/videos/hero-poster.jpg"}
         onError={(e) => console.error("Video error:", e.currentTarget.error)}
       >
         <source
-          src="/videos/hero-banner1.mp4"
+          src={video_url || "/videos/hero-banner1.mp4"}
           type="video/mp4"
         />
       </video>
@@ -28,31 +36,28 @@ const Banner = () => {
 
       <div className="container">
         <div className={styles.heroContent}>
-          <h1 className="main-title bannerContent">
-            Better health begins
-            <br />
-            with the right care.
-          </h1>
+          <h1 className="main-title bannerContent">{title}</h1>
 
-          <p className="bannerContent">
-            Expert medical care in Mumbai, thoughtfully connected
-            with personalised support in the UK. From finding the
-            right specialist to returning home, every detail of your
-            journey matters.
-          </p>
+          <p className="bannerContent">{description}</p>
 
           <div className="bannerContent">
             <div className={styles.heroButtons}>
-              <Link href="/treatment" className="commonBtn">
-                Explore treatments
-              </Link>
+              {primaryButton && (
+                <Link href={primaryButton.link} className="commonBtn">
+                  {primaryButton.label}
+                </Link>
+              )}
 
-              <Link href="/contact-us" className={styles.secondaryBtn}>
-                Talk to Us
-              </Link>
+              {secondaryButton && (
+                <Link
+                  href={secondaryButton.link}
+                  className={styles.secondaryBtn}
+                >
+                  {secondaryButton.label}
+                </Link>
+              )}
             </div>
           </div>
-
         </div>
       </div>
     </section>

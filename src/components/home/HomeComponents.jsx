@@ -11,13 +11,18 @@ import PatientJourney from "./patient-journey/PatientJourney";
 import UKMumbaiSupport from "./uk-mumbai-support/UKMumbaiSupport";
 import FAQ from "./faq/FAQ";
 import ContactEnquiry from "./contact-enquiry/ContactEnquiry";
+import { useGetHomeDataQuery } from "@/src/redux/api/homeApi";
+
 const HomeComponents = () => {
+  const { data: homeData, isLoading: isHomeDataLoading } =
+    useGetHomeDataQuery();
+
   return (
     <Layout>
-      <Banner />
-      <SupportServices />
-      <PatientCare />
-      <OurPurpose />
+      <Banner homeData={homeData?.data?.banner} />
+      <SupportServices homeData={homeData?.data} />
+      <PatientCare homeData={homeData?.data} />
+      <OurPurpose homeData={homeData?.data} />
       <MedicalSpecialities />
       <ClinicalPanel />
       <UKPatientAcquisition />
@@ -28,4 +33,5 @@ const HomeComponents = () => {
     </Layout>
   );
 };
+
 export default HomeComponents;

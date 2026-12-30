@@ -607,7 +607,7 @@ export default function DoctorListing() {
                       </Link>
 
                       <Link
-                        href={`/doctor-details/${doc?.slug || ""}#book-appointment-form`}
+                        href={`/specialists/${doc?.slug}#book-appointment-form`}
                         className="commonBtn"
                       >
                         Book Appointment

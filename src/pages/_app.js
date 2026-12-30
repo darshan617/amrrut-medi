@@ -9,6 +9,7 @@ import "@/src/styles/globals.css";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
 import { SplitText } from "gsap/dist/SplitText";
+import { ToastProvider } from "@/src/custom-hooks/toast/ToastProvider";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -112,7 +113,9 @@ export default function App({ Component, pageProps }) {
 
   return (
     <Provider store={store}>
-      <Component {...pageProps} />
+      <ToastProvider>
+        <Component {...pageProps} />
+      </ToastProvider>
     </Provider>
   );
 }
