@@ -278,6 +278,17 @@
   color: #ffae28;
 }
 
+.designedByLink{
+  color: #ffae28;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.designedByLink:hover {
+  color: #ffae28;
+  text-decoration: underline;
+}
+
 /* ==============================
    RESPONSIVE
 ============================== */
