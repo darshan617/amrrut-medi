@@ -11,6 +11,7 @@ import PatientJourney from "./patient-journey/PatientJourney";
 import UKMumbaiSupport from "./uk-mumbai-support/UKMumbaiSupport";
 import FAQ from "./faq/FAQ";
 import ContactEnquiry from "./contact-enquiry/ContactEnquiry";
+import HotelPartners from "./hotel-partners/HotelPartners";
 import { useGetHomeDataQuery } from "@/src/redux/api/homeApi";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -44,6 +45,8 @@ const HomeComponents = () => {
       <UKMumbaiSupport
         homeData={homeData?.data?.section_images?.care_across_borders}
       />
+      <HotelPartners />
+
       <FAQ
         faqs={homeData?.data?.faqs}
         isLoading={isHomeDataLoading}

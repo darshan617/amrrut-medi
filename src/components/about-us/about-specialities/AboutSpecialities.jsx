@@ -24,7 +24,7 @@ const partners = [
     subtitle: "(UK & Ground)",
     cardClass: "",
     points: [
-      { label: "UK Outreach:", text: "Home visits and scan collection" },
+      // { label: "UK Outreach:", text: "Home visits and scan collection" },
       { label: "Travel & Visas:", text: "Visa guidance, flights, hotels" },
       { label: "Mumbai Escort:", text: "Dedicated English-speaking companion" },
       { label: "UK Follow-Up:", text: "Post-return GP and physio care" },

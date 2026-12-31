@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -17,32 +17,15 @@ import {
   FaUserGroup,
 } from "react-icons/fa6";
 
-import doctorPhoto from "@/src/assets/images/doctors/dr-dhananjay-parab.jpg";
 import styles from "@/src/components/specialist/specialist-detail/SpecialistDetail.module.css";
-import { useGetDoctorDetailMutation } from "@/src/redux/api/doctorApi";
+import {
+  useGetDoctorDetailMutation,
+  useGetDoctorsQuery,
+} from "@/src/redux/api/doctorApi";
 import { useContactEnquiryMutation } from "@/src/redux/api/contactApi";
 import { useToast } from "@/src/custom-hooks/toast/ToastProvider";
-
-const RELATED_DOCTORS = [
-  {
-    name: "Dr. Saumil Sheth",
-    role: "Vitreo Retina, Lasik & Cataract Surgeon",
-    quals: "MBBS, MS, DNB, FRCS, FICO, DOMS, FCPS",
-    href: "#",
-  },
-  {
-    name: "Dr. Saumil Sheth",
-    role: "Vitreo Retina, Lasik & Cataract Surgeon",
-    quals: "MBBS, MS, DNB, FRCS, FICO, DOMS, FCPS",
-    href: "#",
-  },
-  {
-    name: "Dr. Saumil Sheth",
-    role: "Vitreo Retina, Lasik & Cataract Surgeon",
-    quals: "MBBS, MS, DNB, FRCS, FICO, DOMS, FCPS",
-    href: "#",
-  },
-];
+import { RiCertificate2Fill } from "react-icons/ri";
+import { FaMedal } from "react-icons/fa";
 
 export default function SpecialistDetail() {
   const params = useParams();
@@ -60,6 +43,17 @@ export default function SpecialistDetail() {
   }, [slug, getDoctorDetail]);
 
   const doctor = doctorDetail?.data;
+  const { data: doctorsResponse } = useGetDoctorsQuery({ per_page: 10 });
+
+  const relatedDoctors = useMemo(() => {
+    const doctors = Array.isArray(doctorsResponse?.data)
+      ? doctorsResponse.data
+      : doctorsResponse?.data?.doctors || doctorsResponse?.data?.data || [];
+
+    return doctors
+      .filter((item) => item?.is_active && item?.slug !== slug)
+      .slice(0, 3);
+  }, [doctorsResponse, slug]);
 
   const appointmentFormRef = useRef(null);
 
@@ -80,6 +74,24 @@ export default function SpecialistDetail() {
   useEffect(() => {}, [slug]);
 
   const categories = doctor?.categories ?? [];
+  const tags = Array.isArray(doctor?.tags) ? doctor.tags : [];
+  const subcategories = categories.flatMap(
+    (category) => category?.subcategories ?? [],
+  );
+  const servicesOffered =
+    doctor?.services_offered?.length > 0
+      ? doctor.services_offered
+      : tags.length > 0
+        ? tags
+        : subcategories.map((item) => item?.name).filter(Boolean);
+  const proceduresPerformed =
+    doctor?.procedures_performed?.length > 0
+      ? doctor.procedures_performed
+      : subcategories.map((item) => item?.name).filter(Boolean);
+  const areasOfInterest =
+    doctor?.areas_of_interest?.length > 0
+      ? doctor.areas_of_interest
+      : tags;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -147,40 +159,55 @@ export default function SpecialistDetail() {
             <article
               className={`${styles.doctorPanel} ${styles.doctorProfileCard}`}
             >
-              <div className="row g-4 align-items-start">
-                <div className="col-12 col-sm-auto">
-                  <div className={`${styles.doctorAvatar} img-zoom`}>
-                    <img
-                      className="zoom"
-                      src={doctor?.image_url}
-                      alt={`Portrait of ${doctor?.title}`}
-                    />
-                  </div>
+              <div className={styles.doctorProfileLayout}>
+                <div className={`${styles.doctorAvatar} img-zoom`}>
+                  <img
+                    className="zoom"
+                    src={doctor?.image_url}
+                    alt={`Portrait of ${doctor?.title}`}
+                  />
                 </div>
 
-                <div className="col-12 col-sm">
-                  <h1 className="title" id="doctor-name">
-                    {doctor?.title}
-                  </h1>
+                <div className={styles.doctorProfileCopy}>
+                  <div className={styles.doctorProfileIdentity}>
+                    <h1 className="title" id="doctor-name">
+                      {doctor?.title}
+                    </h1>
 
-                  <p className={styles.doctorProfileRole}>{doctor?.subtitle}</p>
+                    <p className={styles.doctorProfileRole}>
+                      {doctor?.subtitle}
+                    </p>
+                    {doctor?.heading_4?.length > 0 && (
+                      <p className={`p-content ${styles.doctorProfileMeta}`}>
+                        <span className={styles.doctorProfileIntroIcon}>
+                          <RiCertificate2Fill size={18} />{" "}
+                        </span>{" "}
+                        <span className={styles.doctorProfileIntroText}>
+                          {doctor?.heading_4}
+                        </span>
+                      </p>
+                    )}
+                  </div>
 
-                  <p className={`p-content ${styles.doctorProfileMeta}`}>
-                    {doctor?.heading_4}
-                  </p>
+                  {doctor?.short_description?.length > 0 && (
+                    <div className={styles.doctorProfileDetails}>
+                      <p className={`p-content ${styles.doctorProfileIntro}`}>
+                        <span className={styles.doctorProfileIntroIcon}>
+                          <FaMedal />
+                        </span>{" "}
+                        {doctor?.short_description}
+                      </p>
 
-                  <p className={`p-content ${styles.doctorProfileIntro}`}>
-                    {doctor?.short_description}
-                  </p>
-
-                  <ul
-                    className={styles.treatmentTags}
-                    aria-label="Sub Speciality"
-                  >
-                    {doctor?.tags?.map((tag, index) => (
-                      <li key={index}>{tag}</li>
-                    ))}
-                  </ul>
+                      {/* <ul
+                      className={styles.treatmentTags}
+                      aria-label="Sub Speciality"
+                    >
+                      {doctor?.tags?.map((tag, index) => (
+                        <li key={index}>{tag}</li>
+                      ))}
+                    </ul> */}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -273,33 +300,35 @@ export default function SpecialistDetail() {
                   <div
                     className="p-content"
                     dangerouslySetInnerHTML={{
-                      __html: doctor?.about || "",
+                      __html: doctor?.about || doctor?.description || "",
                     }}
                   />
                 </section>
 
-                <section
-                  className={`${styles.doctorPanel} mb-3`}
-                  aria-labelledby="doctor-mantra-title"
-                >
-                  <div className={styles.doctorPanelHead}>
-                    <span className={styles.aboutPageIcon} aria-hidden="true">
-                      <FaQuoteLeft />
-                    </span>
+                {doctor?.mantra && (
+                  <section
+                    className={`${styles.doctorPanel} mb-3`}
+                    aria-labelledby="doctor-mantra-title"
+                  >
+                    <div className={styles.doctorPanelHead}>
+                      <span className={styles.aboutPageIcon} aria-hidden="true">
+                        <FaQuoteLeft />
+                      </span>
 
-                    <h2 className="div-title" id="doctor-mantra-title">
-                      Mantra
-                    </h2>
-                  </div>
+                      <h2 className="div-title" id="doctor-mantra-title">
+                        Mantra
+                      </h2>
+                    </div>
 
-                  <blockquote className={`${styles.doctorQuote} mb-0`}>
-                    <div
-                      dangerouslySetInnerHTML={{
-                        __html: doctor?.mantra || "",
-                      }}
-                    />
-                  </blockquote>
-                </section>
+                    <blockquote className={`${styles.doctorQuote} mb-0`}>
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: doctor.mantra,
+                        }}
+                      />
+                    </blockquote>
+                  </section>
+                )}
 
                 <section
                   className={`${styles.doctorPanel} mb-3`}
@@ -318,11 +347,8 @@ export default function SpecialistDetail() {
                   <div className="row g-0">
                     <div className="col-12 col-md-6">
                       <ul className={styles.doctorList}>
-                        {doctor?.services_offered
-                          ?.slice(
-                            0,
-                            Math.ceil(doctor?.services_offered?.length / 2),
-                          )
+                        {servicesOffered
+                          .slice(0, Math.ceil(servicesOffered.length / 2))
                           ?.map((item, index) => (
                             <li key={index}>{item}</li>
                           ))}
@@ -331,10 +357,8 @@ export default function SpecialistDetail() {
 
                     <div className="col-12 col-md-6">
                       <ul className={styles.doctorList}>
-                        {doctor?.services_offered
-                          ?.slice(
-                            Math.ceil(doctor?.services_offered?.length / 2),
-                          )
+                        {servicesOffered
+                          .slice(Math.ceil(servicesOffered.length / 2))
                           ?.map((item, index) => (
                             <li key={index}>{item}</li>
                           ))}
@@ -369,11 +393,8 @@ export default function SpecialistDetail() {
                   <div className="row g-0">
                     <div className="col-12 col-md-6">
                       <ul className={styles.doctorList}>
-                        {doctor?.procedures_performed
-                          ?.slice(
-                            0,
-                            Math.ceil(doctor?.procedures_performed?.length / 2),
-                          )
+                        {proceduresPerformed
+                          .slice(0, Math.ceil(proceduresPerformed.length / 2))
                           ?.map((item, index) => (
                             <li key={index}>{item}</li>
                           ))}
@@ -382,10 +403,8 @@ export default function SpecialistDetail() {
 
                     <div className="col-12 col-md-6">
                       <ul className={styles.doctorList}>
-                        {doctor?.procedures_performed
-                          ?.slice(
-                            Math.ceil(doctor?.procedures_performed?.length / 2),
-                          )
+                        {proceduresPerformed
+                          .slice(Math.ceil(proceduresPerformed.length / 2))
                           ?.map((item, index) => (
                             <li key={index}>{item}</li>
                           ))}
@@ -411,11 +430,8 @@ export default function SpecialistDetail() {
                   <div className="row g-0">
                     <div className="col-12 col-md-6">
                       <ul className={styles.doctorList}>
-                        {doctor?.areas_of_interest
-                          ?.slice(
-                            0,
-                            Math.ceil(doctor?.areas_of_interest?.length / 2),
-                          )
+                        {areasOfInterest
+                          .slice(0, Math.ceil(areasOfInterest.length / 2))
                           ?.map((item, index) => (
                             <li key={index}>{item}</li>
                           ))}
@@ -424,10 +440,8 @@ export default function SpecialistDetail() {
 
                     <div className="col-12 col-md-6">
                       <ul className={styles.doctorList}>
-                        {doctor?.areas_of_interest
-                          ?.slice(
-                            Math.ceil(doctor?.areas_of_interest?.length / 2),
-                          )
+                        {areasOfInterest
+                          .slice(Math.ceil(areasOfInterest.length / 2))
                           ?.map((item, index) => (
                             <li key={index}>{item}</li>
                           ))}
@@ -460,14 +474,20 @@ export default function SpecialistDetail() {
                   </div>
 
                   <ol className={styles.doctorTimeline}>
-                    {doctor?.education_training
-                      ?.filter((item) => item?.title || item?.subtitle)
-                      ?.map((item, index) => (
+                    {doctor?.education_training?.length > 0
+                      ? doctor.education_training
+                          .filter((item) => item?.title || item?.subtitle)
+                          .map((item, index) => (
                         <li key={index}>
                           <strong>{item?.title}</strong>
                           <span>{item?.subtitle}</span>
                         </li>
-                      ))}
+                          ))
+                      : doctor?.heading_4 && (
+                          <li>
+                            <strong>{doctor.heading_4}</strong>
+                          </li>
+                        )}
                   </ol>
 
                   <h3 className={`div-sub-title ${styles.doctorPanelSubhead}`}>
@@ -657,28 +677,37 @@ export default function SpecialistDetail() {
                   </h2>
                 </div>
 
-                {RELATED_DOCTORS.map((doc, index) => (
-                  <div className={styles.doctorRelatedCard} key={index}>
+                {relatedDoctors.map((doc) => (
+                  <div
+                    className={styles.doctorRelatedCard}
+                    key={doc?.slug || doc?.title}
+                  >
                     <div className={styles.doctorSideItem}>
                       <div className={`${styles.doctorSidePhoto} img-zoom`}>
                         <img
                           className="zoom"
-                          src={doctorPhoto?.src}
-                          alt={`Portrait of ${doc.name}`}
+                          src={doc?.image_url || ""}
+                          alt={`Portrait of ${doc?.title || "Doctor"}`}
                         />
                       </div>
 
                       <div>
-                        <h3 className="div-sub-title">{doc?.name}</h3>
-                        <p className="small-text mb-0">{doc?.role}</p>
+                        <h3 className="div-sub-title">{doc?.title}</h3>
+                        {doc?.subtitle && (
+                          <p className="small-text mb-0">{doc.subtitle}</p>
+                        )}
+                        {doc?.heading_4 && (
+                          <p className={`small-text ${styles.doctorSideQuals}`}>
+                            {doc.heading_4}
+                          </p>
+                        )}
                       </div>
                     </div>
 
-                    <p className={`small-text ${styles.doctorSideQuals}`}>
-                      {doc?.quals}
-                    </p>
-
-                    <Link href={doc?.href} className={styles.doctorViewLink}>
+                    <Link
+                      href={`/specialists/${doc?.slug || ""}`}
+                      className={styles.doctorViewLink}
+                    >
                       <span>View Details</span>
                       <FaArrowRight aria-hidden="true" />
                     </Link>

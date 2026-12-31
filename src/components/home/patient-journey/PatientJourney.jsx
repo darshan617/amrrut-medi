@@ -10,9 +10,9 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const journeySteps = [
   {
-    title: "UK Home Visit",
+    title: " 40 Mins Video Consultation",
     description:
-      "Our UK team connects with you personally, helps collect your medical scans and lab reports, and coordinates the necessary consent and documentation to begin your journey.",
+      "Connect with our medical team through a personalised 40-minute video consultation to discuss your medical concerns, understand your treatment options, and receive expert guidance for your healthcare journey.",
   },
   {
     title: "48-Hr Review",

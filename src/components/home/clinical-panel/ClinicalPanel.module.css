@@ -252,7 +252,7 @@ url(<path-to-image>) lightgray -3757006975267603.5px -3226047634608767000px / 52
   }
 
   .doctorInfo h3 {
-    font-size: var(--fs-24);
+    font-size: 22px;
     line-height: var(--lh-28);
   }
 }
