@@ -166,7 +166,7 @@ p {
   margin-bottom: 10px;
 }
 .small-text {
-  font-size: var(--fs-14);
+  font-size: 14px;
   line-height: var(--lh-14);
   color: var(--c-6B7280);
   margin-bottom: 15px;
@@ -562,6 +562,6 @@ p {
     --lh-60: 40px;
     --lh-80: 37px;
   }
-  
+
 }
 /* responsive css */

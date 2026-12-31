@@ -6,12 +6,13 @@ import styles from "@/src/components/how-it-works/HowItWorks.module.css";
 
 const steps = [
   {
-    title: "UK Home Visit",
-    place: "United Kingdom",
-    text: "Our UK team connects with you personally and helps you begin your journey.",
+    title: "40-Minute Video Consultation",
+    place: "Online Consultation",
+    text: "Connect with our medical team through a personalised 40-minute video consultation to discuss your medical concerns, understand your treatment options, and receive expert guidance for your healthcare journey.",
     points: [
-      "Collection of medical scans and lab reports",
-      "Necessary consent and documentation",
+      "One-on-one consultation with our medical team",
+      "Discussion of medical history, reports, and treatment options",
+      "Personalised guidance for your next steps",
     ],
   },
   {
@@ -57,7 +58,7 @@ const steps = [
 ];
 
 const support = [
-  ["Amrrut Medi", "UK Outreach", "Home visits and scan collection"],
+  // ["Amrrut Medi", "UK Outreach", "Home visits and scan collection"],
   ["Clinical partners", "48-Hour Review", "Video consult and visa letter"],
   ["Amrrut Medi", "Travel & Visas", "Visa guidance, flights, hotels"],
   ["Clinical partners", "Fixed Quotes", "Transparent all-inclusive pricing"],

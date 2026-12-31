@@ -1,6 +1,13 @@
+"use client";
+
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation, Pagination } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/navigation";
+import "swiper/css/pagination";
 import styles from "./ClinicalPanel.module.css";
 
 const ClinicalPanel = ({ homeData = {} }) => {
@@ -20,18 +27,26 @@ const ClinicalPanel = ({ homeData = {} }) => {
           </h2>
         </div>
 
-        <div className="row g-4">
+        <Swiper
+          modules={[Navigation, Pagination]}
+          spaceBetween={24}
+          slidesPerView={1}
+          navigation
+          pagination={{ clickable: true }}
+          breakpoints={{
+            768: { slidesPerView: 2 },
+            992: { slidesPerView: 3 },
+          }}
+          style={{ paddingBottom: 48 }}
+        >
           {doctors?.map((doctor, index) => (
-            <div className="col-lg-4 col-md-6 col-12" key={doctor?.id || index}>
-              <article className={styles.doctorCard}>
-                <Link
-                  href={`/specialists/${doctor?.slug}`}
-                  className="d-block"
-                >
+            <SwiperSlide key={doctor?.id || index} style={{ height: "auto" }}>
+              <article className={`${styles.doctorCard} h-100`}>
+                <Link href={`/specialists/${doctor?.slug}`} className="d-block">
                   <div className={styles.doctorImage}>
                     {doctor?.image_url && (
                       <Image
-                        src={doctor?.image_url}
+                        src={doctor.image_url}
                         alt={doctor?.name || "Doctor"}
                         fill
                         unoptimized
@@ -58,9 +73,9 @@ const ClinicalPanel = ({ homeData = {} }) => {
                   </div>
                 </Link>
               </article>
-            </div>
+            </SwiperSlide>
           ))}
-        </div>
+        </Swiper>
       </div>
     </section>
   );
