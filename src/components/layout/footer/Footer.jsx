@@ -6,6 +6,7 @@ import { FiPhone, FiMail } from "react-icons/fi";
 import FooterLogo from "@/src/assets/images/footer-logo.png";
 import { useGetTreatmentsQuery } from "@/src/redux/api/treatmentApi";
 import styles from "./Footer.module.css";
+import { RxDividerVertical } from "react-icons/rx";
 
 const Footer = () => {
   const {
@@ -153,7 +154,8 @@ const Footer = () => {
             <div className="col-lg-7 col-12">
               <p className={styles.copyright}>
                 © 2026 Amrrut Medi. All Rights Reserved.
-                <span> | Design By Goyal Infotech</span>
+                <RxDividerVertical className={styles.dividerIcon} size={23} />
+                <span>Designed By <Link href="https://goyalinfotech.com" target="_blank" className={styles.designedByLink}>Goyal Infotech</Link></span>
               </p>
             </div>
 
