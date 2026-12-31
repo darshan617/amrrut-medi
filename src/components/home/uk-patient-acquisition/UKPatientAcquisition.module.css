@@ -321,7 +321,7 @@
   line-height: 1.15;
 }
 .onboardingHeading span {
-  display: block;
+  /* display: block; */
   color: var(--c-2045B7, #2045b7);
 }
 .onboardingIntro {

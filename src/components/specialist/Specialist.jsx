@@ -96,7 +96,7 @@ export default function DoctorListing() {
       : doctors?.data?.doctors || doctors?.data?.data || [];
 
     return list.filter((doc) => doc?.is_active);
-  }, [doctors?.data]);
+  }, [doctors]);
 
   const pagination = doctors?.pagination || doctors?.data?.pagination;
   const totalDoctors = pagination?.total ?? displayedDoctors.length;

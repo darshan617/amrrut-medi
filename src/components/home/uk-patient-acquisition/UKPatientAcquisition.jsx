@@ -164,7 +164,7 @@ export default function UKPatientAcquisition({ homeData }) {
   }, []);
   return (
     <>
-      <section ref={sectionRef} className={styles.acquisitionSection}>
+      {/* <section ref={sectionRef} className={styles.acquisitionSection}>
         <div className="container">
           <div className={styles.acquisitionWrapper}>
             <div className={`${styles.imageWrapper} acquisitionImageAnim`}>
@@ -207,7 +207,7 @@ export default function UKPatientAcquisition({ homeData }) {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
       <section
         ref={onboardingRef}
         className={styles.onboardingSection}
@@ -219,10 +219,15 @@ export default function UKPatientAcquisition({ homeData }) {
               <span className="section-title acquisitionContentAnim" data-intro>
                 <span></span> HIGH-TOUCH UK ONBOARDING
               </span>
-              <h2
+              {/* <h2
                 className={`${styles.onboardingHeading} onboardingHeaderAnim`}
               >
                 Personal UK Home Visits <span>&amp; Pre-Op Dossier</span>
+              </h2> */}
+              <h2
+                className={`${styles.onboardingHeading} onboardingHeaderAnim`}
+              >
+                Free Video <span>Consultation</span>
               </h2>
             </div>
             <p className={`${styles.onboardingIntro} onboardingHeaderAnim`}>

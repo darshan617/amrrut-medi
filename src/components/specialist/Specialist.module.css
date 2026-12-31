@@ -401,7 +401,7 @@
 }
 .doctorListingFoot {
   display: flex;
-  flex-wrap: wrap;
+  /* flex-wrap: wrap; */
   align-items: stretch;
   justify-content: flex-start;
   gap: 10px;
