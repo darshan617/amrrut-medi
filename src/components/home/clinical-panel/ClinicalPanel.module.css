@@ -74,14 +74,15 @@ url(<path-to-image>) lightgray -3757006975267603.5px -3226047634608767000px / 52
 .doctorImage {
   position: relative;
   width: 100%;
-  height: 500px;
+  height: auto;
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: #e9eef5;
 }
 
 .image {
   object-fit: cover;
-  object-position: center top;
+  object-position: center;
   transition: transform 0.6s ease;
 }
 
@@ -162,6 +163,68 @@ url(<path-to-image>) lightgray -3757006975267603.5px -3226047634608767000px / 52
   transform: translate(-50%, -50%);
 }
 
+/* =====================================
+   SWIPER
+===================================== */
+
+.clinicalSection :global(.swiper) {
+  padding-top: 10px; /* room for the card hover lift */
+}
+
+.clinicalSection :global(.swiper-slide) {
+  height: auto; /* equal height cards */
+}
+
+/* Arrows */
+.clinicalSection :global(.swiper-button-prev),
+.clinicalSection :global(.swiper-button-next) {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--c-ffffff);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  color: var(--c-2045B7);
+}
+
+.clinicalSection :global(.swiper-button-prev)::after,
+.clinicalSection :global(.swiper-button-next)::after {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.clinicalSection :global(.swiper-button-prev svg),
+.clinicalSection :global(.swiper-button-next svg) {
+  width: 16px;
+  height: 16px;
+}
+
+.clinicalSection :global(.swiper-button-disabled) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Dots */
+.clinicalSection :global(.swiper-pagination-bullet) {
+  width: 9px;
+  height: 9px;
+  background: var(--c-ffffff);
+  opacity: 0.45;
+  transition: width 0.3s ease;
+}
+
+.clinicalSection :global(.swiper-pagination-bullet-active) {
+  width: 26px;
+  border-radius: 9px;
+  background: var(--c-EDA543);
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .clinicalSection :global(.swiper-button-prev),
+  .clinicalSection :global(.swiper-button-next) {
+    display: none; /* swipe and dots on mobile */
+  }
+}
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .clinicalSection {
     padding: 70px 0;
