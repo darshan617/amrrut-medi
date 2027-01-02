@@ -75,6 +75,22 @@ export default function TreatmentDetail({ slug }) {
 
   const apiTreatment = treatmentResponse?.data;
 
+  const indiaPrice = Number(
+    String(apiTreatment?.price_india ?? "").replace(/,/g, ""),
+  );
+
+  const ukPrice = Number(
+    String(apiTreatment?.price_uk ?? "").replace(/,/g, ""),
+  );
+
+  const savingsPercentage =
+    ukPrice > 0 && indiaPrice >= 0 && Number.isFinite(indiaPrice)
+      ? Math.round(((ukPrice - indiaPrice) / ukPrice) * 100)
+      : 0;
+
+  const hasPriceComparison =
+    apiTreatment?.price_india != null && apiTreatment?.price_uk != null;
+
   if (isUninitialized || isLoading) {
     return (
       <div className="container py-5 text-center">
@@ -202,6 +218,46 @@ export default function TreatmentDetail({ slug }) {
                     </p>
                   ))}
               </div>
+
+              {/* Price Comparison */}
+              {hasPriceComparison && (
+                <div
+                  className={`${styles.priceComparison} mb-5`}
+                  aria-label="India and UK treatment price comparison"
+                >
+                  <h2 className={styles.priceComparisonTitle}>
+                    Save Up To <span>{savingsPercentage}%</span> on Treatment in
+                    India
+                  </h2>
+
+                  <div className={styles.priceComparisonGrid}>
+                    <div className={styles.indiaPriceCard}>
+                      <div className={styles.priceCardHeader}>
+                        <h3>India</h3>
+                        <span className={styles.bestValue}>Best Value</span>
+                      </div>
+
+                      <strong className={styles.indiaPrice}>
+                        ₹{apiTreatment?.price_india}
+                      </strong>
+                    </div>
+
+                    <div className={styles.ukPriceCard}>
+                      <div className={styles.priceCardHeader}>
+                        <h3>UK</h3>
+                      </div>
+
+                      <strong className={styles.ukPrice}>
+                        ₹{apiTreatment?.price_uk}
+                      </strong>
+
+                      <span className={styles.ukPriceNote}>
+                        Same treatment elsewhere
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Services */}
               <div

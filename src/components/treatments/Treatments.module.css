@@ -232,6 +232,105 @@
   object-fit: cover;
 }
 
+/* details: India and UK price comparison */
+.priceComparison {
+  margin-top: 40px;
+  padding: 34px;
+  overflow: hidden;
+  border: 1px solid rgba(32, 69, 183, 0.1);
+  border-radius: 24px;
+  background: linear-gradient(135deg, #f5f9ff, #fff);
+  box-shadow: 0 18px 42px rgba(32, 69, 183, 0.1);
+}
+.priceComparisonTitle {
+  margin: 0 0 24px;
+  color: var(--c-0B2B8C);
+  font-family: var(--font-Oswald);
+  font-size: var(--fs-28);
+  line-height: var(--lh-28);
+  font-weight: var(--fw-Medium);
+  text-align: center;
+}
+.priceComparisonTitle span {
+  color: var(--c-EDA543);
+}
+.priceComparisonGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.indiaPriceCard,
+.ukPriceCard {
+  min-width: 0;
+  padding: 24px;
+  border-radius: 18px;
+}
+.indiaPriceCard {
+  border: 2px solid var(--c-3E87FD);
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(32, 69, 183, 0.1);
+}
+.ukPriceCard {
+  border: 1px solid rgba(32, 69, 183, 0.12);
+  background: rgba(255, 255, 255, 0.68);
+}
+.priceCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.priceCardHeader h3 {
+  margin: 0;
+  color: var(--c-0B2B8C);
+  font-family: var(--font-Oswald);
+  font-size: var(--fs-22);
+  line-height: var(--lh-22);
+  font-weight: var(--fw-Medium);
+}
+.priceCardHeader h3 span {
+  margin-right: 6px;
+}
+.bestValue {
+  padding: 5px 10px;
+  border-radius: 30px;
+  background: rgba(237, 165, 67, 0.16);
+  color: #a36100;
+  font-size: var(--fs-12);
+  line-height: var(--lh-12);
+  font-weight: var(--fw-SemiBold);
+  white-space: nowrap;
+}
+.indiaPrice,
+.ukPrice {
+  display: block;
+  margin-top: 22px;
+  color: var(--c-0B2B8C);
+  font-family: var(--font-Oswald);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1;
+}
+.ukPrice {
+  color: var(--c-6B7280);
+}
+.priceNote,
+.ukPriceNote {
+  display: block;
+  margin-top: 12px;
+  color: var(--c-6B7280);
+  font-size: var(--fs-14);
+  line-height: var(--lh-14);
+}
+.priceNote {
+  color: var(--c-2045B7);
+  font-weight: var(--fw-Medium);
+}
+.priceNote > span {
+  margin-right: 6px;
+  color: #16834b;
+  font-weight: var(--fw-Bold);
+}
+
 /* details: journey steps */
 .treatmentSteps {
   counter-reset: step;
@@ -512,6 +611,9 @@
   .treatmentBlock + .treatmentBlock {
     margin-top: 60px;
   }
+  .priceComparison {
+    padding: 28px;
+  }
   .treatmentAside {
     position: static;
     padding: 34px 30px;
@@ -544,6 +646,10 @@
   }
   .treatmentBlock + .treatmentBlock {
     margin-top: 48px;
+  }
+  .priceComparison {
+    margin-top: 32px;
+    padding: 24px;
   }
   .treatmentEnquiryModal :global(.modal-header) {
     padding: 24px 22px 0;
@@ -607,6 +713,34 @@
   .treatmentBlock + .treatmentBlock {
     margin-top: 40px;
   }
+  .priceComparison {
+    margin-top: 24px;
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+  .priceComparisonTitle {
+    margin-bottom: 18px;
+    font-size: var(--fs-24);
+    line-height: var(--lh-24);
+  }
+  .priceComparisonGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .indiaPriceCard,
+  .ukPriceCard {
+    padding: 18px;
+    border-radius: 16px;
+  }
+  .priceCardHeader h3 {
+    font-size: var(--fs-20);
+    line-height: var(--lh-20);
+  }
+  .indiaPrice,
+  .ukPrice {
+    margin-top: 18px;
+    font-size: 2.25rem;
+  }
   .treatmentSteps li {
     padding: 0 0 24px 52px;
   }
@@ -650,6 +784,17 @@
   }
   .treatmentBlock .aboutPageMedia {
     height: 200px;
+  }
+  .priceComparison {
+    padding: 18px 12px;
+  }
+  .priceComparisonTitle {
+    font-size: var(--fs-22);
+    line-height: var(--lh-22);
+  }
+  .indiaPriceCard,
+  .ukPriceCard {
+    padding: 16px;
   }
   .treatmentAside {
     padding: 22px 14px;
