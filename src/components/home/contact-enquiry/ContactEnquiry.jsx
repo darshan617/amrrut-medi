@@ -74,26 +74,32 @@ export default function ContactEnquiry() {
     full_name: "",
     contact_number: "",
     treatment_of_interest: "",
+    other_treatment: "",
     email: "",
     message: "",
     consent: false,
   });
+
   const [selectedCountry, setSelectedCountry] = useState("IN");
+
   const [contactEnquiry, { isLoading: isSubmitting }] =
     useContactEnquiryMutation();
+
   const {
     data: treatmentsData,
     isLoading: isTreatmentsLoading,
     isError,
   } = useGetTreatmentsQuery();
+
   const { showToast } = useToast();
+
   const treatments = Array.isArray(treatmentsData?.data)
     ? treatmentsData.data
     : [];
 
-  const currentCountry = countries.find(
-    (country) => country.code === selectedCountry,
-  ) || countries[0];
+  const currentCountry =
+    countries.find((country) => country.code === selectedCountry) ||
+    countries[0];
 
   const handleCountryChange = (e) => {
     setSelectedCountry(e.target.value);
@@ -118,25 +124,31 @@ export default function ContactEnquiry() {
       email: formData.email,
       contact_number: `${currentCountry.dialCode} ${formData.contact_number}`,
       country_of_residence: currentCountry.name,
-      treatment_of_interest: formData.treatment_of_interest,
+      treatment_of_interest:
+        formData.treatment_of_interest === "Other"
+          ? formData.other_treatment
+          : formData.treatment_of_interest,
       message: formData.message,
     };
 
     try {
       const response = await contactEnquiry(body).unwrap();
+
       setFormData({
         full_name: "",
         contact_number: "",
         treatment_of_interest: "",
+        other_treatment: "",
         email: "",
         message: "",
         consent: false,
       });
+
       setSelectedCountry("IN");
 
       showToast(
         response?.message ||
-        "Thank you. Your enquiry has been sent and our team will be in touch.",
+          "Thank you. Your enquiry has been sent and our team will be in touch.",
         "success",
       );
     } catch (error) {
@@ -144,8 +156,8 @@ export default function ContactEnquiry() {
 
       showToast(
         fieldErrors.join(" ") ||
-        error?.data?.message ||
-        "Sorry, your enquiry could not be sent. Please try again or email info@amrrutmed.com.",
+          error?.data?.message ||
+          "Sorry, your enquiry could not be sent. Please try again or email info@amrrutmed.com.",
         "error",
       );
     }
@@ -192,6 +204,7 @@ export default function ContactEnquiry() {
                           ? "Loading treatments..."
                           : "Select a treatment"}
                       </option>
+
                       {treatments.map((treatment) => (
                         <option
                           key={treatment.id || treatment.slug || treatment.name}
@@ -200,15 +213,32 @@ export default function ContactEnquiry() {
                           {treatment.name}
                         </option>
                       ))}
-                      <option value="General Enquiry">General Enquiry</option>
+
+                      <option value="Other">Other</option>
                     </select>
                   </div>
+
+                  {formData.treatment_of_interest === "Other" && (
+                    <div className="mb-3">
+                      <input
+                        type="text"
+                        name="other_treatment"
+                        className={styles.formControl}
+                        placeholder="Enter Treatment Name"
+                        value={formData.other_treatment}
+                        onChange={handleChange}
+                        required
+                      />
+                    </div>
+                  )}
+
                   {isError && (
                     <p role="alert" className={styles.formError}>
                       Treatment options could not be loaded. You can still
                       submit a general enquiry.
                     </p>
                   )}
+
                   <div className="mb-3">
                     <input
                       type="email"
@@ -221,6 +251,7 @@ export default function ContactEnquiry() {
                     />
                   </div>
                 </div>
+
                 <div className="col-lg-6">
                   <div className="mb-3">
                     <div className={styles.phoneField}>
@@ -254,7 +285,9 @@ export default function ContactEnquiry() {
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            contact_number: e.target.value.replace(/[^0-9]/g, "").slice(0, 10),
+                            contact_number: e.target.value
+                              .replace(/[^0-9]/g, "")
+                              .slice(0, 10),
                           })
                         }
                         maxLength={10}
@@ -264,6 +297,7 @@ export default function ContactEnquiry() {
                       />
                     </div>
                   </div>
+
                   <div className="mb-3">
                     <textarea
                       name="message"
@@ -285,6 +319,7 @@ export default function ContactEnquiry() {
                   onChange={handleChange}
                   required
                 />
+
                 <span>
                   I agree to be contacted by the Amrrut Medi team regarding my
                   enquiry.
@@ -305,6 +340,7 @@ export default function ContactEnquiry() {
 
           <div className={styles.doctorPanel}>
             <div className={styles.doctorBackground}></div>
+
             <Image
               src={contactImage}
               alt="Amrrut Medi Doctor"
